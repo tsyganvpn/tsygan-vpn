@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#050508">
+<title>Цыган VPN</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+
+:root{
+ --bg:#050508;--surface:rgba(13,13,20,.88);--surface-2:#101018;
+ --purple:#8A2BE2;--purple2:#9D4EDD;--white:#fff;--muted:#9893a5;
+ --line:rgba(157,78,221,.30);--glow:rgba(138,43,226,.25)
+}
+*{box-sizing:border-box}
+html{background:var(--bg);color-scheme:dark}
+body{margin:0;background:radial-gradient(ellipse at 50% -18%,rgba(138,43,226,.13),transparent 42%),var(--bg);color:var(--white);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;padding-bottom:105px}
+#app{padding-top:calc(env(safe-area-inset-top,44px) + 52px)!important}
+button{font:inherit;cursor:pointer;color:var(--white);-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #c58aff;outline-offset:3px}
+.page{display:none;padding:0 17px 17px;max-width:570px;margin:auto}
+.page.active{display:block}
+.card{background:linear-gradient(145deg,rgba(18,16,27,.94),rgba(9,9,15,.92));border:1px solid var(--line);border-radius:20px;padding:17px;margin-bottom:13px;color:var(--white);box-shadow:0 8px 28px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.025);backdrop-filter:blur(16px)}
+.muted{color:var(--muted)}
+.header{display:flex;align-items:center;justify-content:space-between;margin:9px 0 22px;gap:10px}
+.brand{display:flex;align-items:center;gap:11px;font-size:21px;font-weight:850;letter-spacing:-.7px;color:#fff;min-width:0}
+.logo-wrap{width:36px;height:36px;flex:0 0 36px;display:block;overflow:hidden;border-radius:50%;border:1px solid rgba(157,78,221,.8);background:#050508;box-shadow:0 0 13px rgba(138,43,226,.38),0 0 24px rgba(138,43,226,.14)}
+.logo-image{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}
+.brand-copy{display:flex;flex-direction:column;gap:4px}
+.brand-name{font-size:17px;line-height:1;font-weight:900;letter-spacing:1.25px}
+.brand-caption{display:flex;align-items:center;gap:7px;font-size:8px;letter-spacing:2.1px;color:#b9a2d2;font-weight:700}
+.brand-caption:before,.brand-caption:after{content:"";height:1px;width:18px;background:linear-gradient(90deg,transparent,#9D4EDD);box-shadow:0 0 6px #9D4EDD}
+.brand-caption:after{transform:rotate(180deg)}
+.status{font-size:9px;font-weight:850;letter-spacing:.7px;padding:8px 10px;border-radius:20px;background:#25131d;color:#ff8297;border:1px solid #6b3048}
+.status.on{background:#1b1028;color:#d9b8ff;border-color:#8A2BE2}
+.primary{width:100%;border-radius:15px;padding:16px;font-weight:800;font-size:15px;background:linear-gradient(110deg,#7423c8,#9D4EDD 55%,#7B2BCB)!important;color:#fff!important;border:1px solid rgba(218,180,255,.28)!important;box-shadow:0 7px 24px rgba(138,43,226,.27),inset 0 1px rgba(255,255,255,.18);transition:transform .16s ease,filter .16s ease,box-shadow .16s ease}
+.primary:active{transform:scale(.975);filter:brightness(1.13);box-shadow:0 3px 12px rgba(138,43,226,.3)}
+.secondary{background:rgba(255,255,255,.045);color:#fff;border:1px solid var(--line);border-radius:13px;padding:13px;transition:background .16s,transform .16s}
+.secondary:active{transform:scale(.98);background:rgba(157,78,221,.14)}
+.gold-btn{width:100%;border:1px solid var(--line);background:linear-gradient(120deg,rgba(138,43,226,.18),rgba(157,78,221,.08));color:#e6d3ff;border-radius:15px;padding:14px;font-weight:750;margin-top:10px;box-shadow:inset 0 0 18px rgba(138,43,226,.06)}
+.banner{height:165px;border-radius:20px;border:1px solid var(--line);overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;text-align:center;margin-bottom:14px;background:radial-gradient(ellipse at 50% 65%,rgba(138,43,226,.20),transparent 54%),linear-gradient(145deg,#09080f,#050508 65%)}
+.banner:before,.banner:after{content:"";position:absolute;width:190px;height:190px;border:1px solid rgba(157,78,221,.35);border-radius:50%;filter:blur(.2px)}
+.banner:before{left:-130px;top:-135px;box-shadow:0 0 28px rgba(138,43,226,.25)}
+.banner:after{right:-135px;bottom:-145px;box-shadow:0 0 28px rgba(138,43,226,.25)}
+.banner-inner{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center}
+.banner-logo-wrap{width:96px;height:96px;display:block;margin:0 auto 8px;border-radius:50%;overflow:hidden;border:1px solid rgba(157,78,221,.85);background:#050508;box-shadow:0 0 18px rgba(138,43,226,.42),0 0 34px rgba(138,43,226,.16)}
+.banner-logo{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}
+.banner-name{font-size:20px;font-weight:900;letter-spacing:2px;margin-top:2px}
+.neon{font-size:9px;letter-spacing:2px;color:#d9b8ff;border:1px solid rgba(157,78,221,.65);padding:6px 15px;border-radius:30px;margin-top:9px;box-shadow:0 0 13px rgba(138,43,226,.2);background:rgba(13,13,20,.7)}
+.small-title{font-size:14px;font-weight:780;color:#fff}
+.section-title{font-size:23px;font-weight:850;letter-spacing:-.7px;margin:12px 0 15px;color:#fff}
+.subtle{font-size:11px;color:#9993a7;line-height:1.55}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:15px 0}
+.stat{background:rgba(5,5,8,.55);border:1px solid rgba(157,78,221,.17);border-radius:12px;padding:11px 8px;text-align:center}
+.stat strong{display:block;font-size:16px;margin-bottom:5px;color:#fff}
+.stat span{font-size:10px;color:#aaa2b7}
+.key{background:#08080e;border:1px solid rgba(157,78,221,.35);padding:12px;border-radius:12px;font-size:10px;word-break:break-all;color:#e5d6f7;margin:11px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.two button{font-size:12px;padding:13px 5px}
+.app-link{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.035);border:1px solid rgba(157,78,221,.18);border-radius:13px;padding:13px;margin-top:9px;color:white;text-decoration:none}
+.vip-card{position:relative;overflow:hidden;border-radius:22px;padding:19px;border:1px solid rgba(157,78,221,.55);background:radial-gradient(ellipse at 85% 10%,rgba(138,43,226,.22),transparent 45%),linear-gradient(135deg,#171020,#08080d 65%,#130d1c);box-shadow:0 8px 35px rgba(138,43,226,.17),inset 0 0 25px rgba(157,78,221,.06);margin-bottom:14px;min-height:188px}
+.vip-card:before{content:"";position:absolute;inset:-70%;background:linear-gradient(110deg,transparent 42%,rgba(255,255,255,.08) 49%,rgba(157,78,221,.10) 51%,transparent 58%);transform:translateX(-65%) rotate(12deg);animation:shine 5s ease-in-out infinite}
+.vip-card:after{content:"";position:absolute;inset:0;border:1px solid rgba(157,78,221,.28);border-radius:22px;pointer-events:none}
+@keyframes shine{0%,30%{transform:translateX(-75%) rotate(12deg)}75%,100%{transform:translateX(75%) rotate(12deg)}}
+.vip-content{position:relative;z-index:1}
+.vip-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.vip-label{font-size:9px;letter-spacing:1px;font-weight:900;color:#e2c7ff;border:1px solid rgba(157,78,221,.55);border-radius:30px;padding:7px 10px;background:#0a080bd9}
+.vip-brand{font-weight:900;letter-spacing:1.3px;font-size:14px}
+.vip-clock{font-size:27px;font-weight:850;letter-spacing:1px;margin:17px 0 3px;text-shadow:0 0 20px rgba(166,108,255,.4)}
+.vip-caption{font-size:10px;color:#c5b8d5}
+.network{display:flex;align-items:center;gap:7px;font-size:11px;color:#d8f8df;margin-top:15px}
+.dot{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 9px #4ade80}
+.server-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.server-row{display:flex;align-items:center;gap:10px;background:rgba(5,5,8,.5);border:1px solid rgba(157,78,221,.2);border-radius:13px;padding:12px;margin-top:8px;cursor:pointer}
+.server-row.selected{border-color:#9D4EDD;background:rgba(138,43,226,.12);box-shadow:0 0 16px rgba(138,43,226,.12)}
+.server-flag{font-size:21px}
+.server-info{flex:1;min-width:0;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.server-name{font-size:13px;font-weight:750;color:#fff}
+.server-name:after{content:" •";color:#77717f}
+.server-sub{font-size:10px;color:#a3a3ad;margin-top:0}
+.ping{font-size:12px;font-weight:800;color:#8ee4a4;min-width:48px;text-align:right}
+.ping.refresh{animation:pulse .45s ease}
+@keyframes pulse{50%{opacity:.25;transform:scale(.92)}}
+.refresh-btn{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:11px;color:#e6d9ff}
+.benefit{font-size:12px;color:#fff;margin:9px 0}
+.benefit:before{content:"✓";color:#c18aff;font-weight:900;margin-right:9px}
+.device-control{display:flex;align-items:center;justify-content:space-between;background:rgba(5,5,8,.6);border:1px solid rgba(157,78,221,.18);padding:9px;border-radius:14px;margin-top:12px}
+.device-control button{width:46px;height:44px;background:rgba(157,78,221,.12);color:white;border-radius:11px;font-size:25px;border:1px solid var(--line)}
+.device-count{text-align:center;font-size:20px;font-weight:850;color:#fff}
+.device-count small{font-size:10px;color:#aaa;display:block;font-weight:500}
+.hint{font-size:11px;color:#c3a5ff;margin-top:9px;min-height:15px}
+.plan{border:1px solid rgba(157,78,221,.22);background:linear-gradient(145deg,rgba(18,16,27,.9),rgba(9,9,15,.9));border-radius:17px;padding:15px;margin-bottom:10px;position:relative;color:#fff}
+.plan.selected{border:1.5px solid #9D4EDD;background:linear-gradient(145deg,rgba(63,31,91,.45),rgba(13,13,20,.96));box-shadow:0 0 18px rgba(138,43,226,.18),inset 0 0 18px rgba(138,43,226,.05)}
+.plan-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.plan-name{font-size:16px;font-weight:800;color:#fff}
+.plan-price{font-size:22px;font-weight:850;color:#fff}
+.plan-sub{font-size:11px;color:#c2c2ca;margin-top:5px}
+.gold{color:#e3c9ff;background:rgba(138,43,226,.16);border:1px solid rgba(157,78,221,.3);padding:5px 8px;border-radius:20px;font-size:10px;font-weight:800;white-space:nowrap}
+.radio{width:19px;height:19px;border:1px solid #777;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.selected .radio{border-color:#b77aff}
+.selected .radio:after{content:"";width:9px;height:9px;background:#b77aff;border-radius:50%;box-shadow:0 0 8px #9D4EDD}
+.pay-option{display:flex;align-items:center;gap:11px;background:rgba(255,255,255,.035);border:1px solid rgba(157,78,221,.2);border-radius:12px;padding:13px;margin-top:9px;font-size:13px;color:#fff}
+.pay-option.chosen{border-color:#9860ef;background:rgba(138,43,226,.12);box-shadow:0 0 14px rgba(138,43,226,.1)}
+.pay-option input{accent-color:#8A2BE2}
+.copyrow{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;margin-top:12px;color:#fff}
+.copyrow strong{color:#fff}
+.gold-text{color:#c99aff!important}
+.nav{position:fixed;bottom:calc(env(safe-area-inset-bottom,16px) + 14px)!important;left:15px;right:15px;max-width:530px;margin:auto;background:rgba(13,13,20,.91);border:1px solid var(--line);border-radius:22px;padding:8px;display:grid;grid-template-columns:repeat(3,1fr);z-index:20;backdrop-filter:blur(20px);box-shadow:0 5px 30px #000}
+.nav button{background:transparent;color:#92929b;border:0;padding:7px 3px;font-size:10px;display:flex;align-items:center;flex-direction:column;gap:5px}
+.nav button.active{color:#c99aff}
+.navicon{font-size:20px}
+.avatar{width:61px;height:61px;border-radius:50%;background:#1b1028;border:2px solid #8b5cf6;display:flex;align-items:center;justify-content:center;font-size:25px;color:#fff;overflow:hidden}
+.profile-head{display:flex;gap:15px;align-items:center}
+.divider{border-top:1px solid rgba(157,78,221,.2);margin:17px 0}
+details{background:rgba(255,255,255,.035);border:1px solid rgba(157,78,221,.17);border-radius:12px;margin-top:8px;padding:13px;font-size:12px;color:#fff}
+summary{font-weight:700;cursor:pointer;color:#fff}
+details p{color:#c0c0c8;line-height:1.6;margin:10px 0 0}
+.progress-track{height:9px;background:#101012;border-radius:30px;overflow:hidden;margin:13px 0 9px;border:1px solid var(--line)}
+.progress-fill{height:100%;width:0%;background:linear-gradient(90deg,#8A2BE2,#c18aff);border-radius:30px;transition:width .5s ease}
+.ref-stats{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#fff}
+.toast{position:fixed;bottom:92px;left:50%;transform:translateX(-50%);background:#21172c;border:1px solid var(--line);color:#fff;padding:11px 17px;border-radius:12px;font-size:12px;z-index:80;display:none;white-space:nowrap;box-shadow:0 5px 20px #000}
+@media(max-width:370px){.brand{font-size:18px}.vip-clock{font-size:23px}.plan-price{font-size:19px}.brand-name{font-size:15px}}
+
+</style>
+</head>
+<body>
+<div id="app">
+<section class="page active" id="home">
+<div class="header">
+<div class="brand"><span class="logo-wrap"><img class="logo-image" src="logo.png" alt="Логотип Цыган VPN"></span><span class="brand-copy"><span class="brand-name">ЦЫГАН VPN</span><span class="brand-caption">ЗАЩИЩЁННОЕ СОЕДИНЕНИЕ</span></span></div>
+<span id="homeStatus" class="status">НЕ АКТИВНА</span>
+</div>
+<div class="banner" id="defaultBanner"><div class="banner-inner"><span class="banner-logo-wrap"><img class="banner-logo" src="logo.png" alt="Цыган VPN"></span><div class="neon" id="bannerStatus">ДОСТУП НЕ АКТИВЕН</div></div></div>
+<div class="vip-card" id="vipCard" style="display:none">
+<div class="vip-content">
+<div class="vip-top"><span class="vip-brand">ЦЫГАН VPN · ПРЕМИУМ</span><span class="vip-label">✦ ВИП-ДОСТУП АКТИВЕН</span></div>
+<div class="vip-clock" id="countdown">02д 23:59:59</div>
+<div class="vip-caption">ДО ОКОНЧАНИЯ ПОДПИСКИ</div>
+<div class="network"><span class="dot"></span><span>Подписка активна • Доступ по выбранному тарифу</span></div>
+</div></div>
+<div class="card" id="inactiveCard">
+<div class="small-title" style="font-size:18px">Доступ не активирован</div>
+<p class="muted" style="font-size:12px;line-height:1.6;margin:9px 0 14px">Безлимитные серверы и высокая скорость в приложении Happ.</p>
+<button class="primary" id="trialButton">🎁 Попробовать 3 дня бесплатно</button>
+<button class="secondary" id="buyFromHome" style="width:100%;margin-top:10px">Выбрать платный тариф →</button>
+</div>
+<div class="card" id="activeCard" style="display:none">
+<div class="small-title" style="font-size:18px">Ваш защищённый доступ</div>
+<div class="stat-grid">
+<div class="stat"><strong id="daysLeft">3 дня</strong><span>Осталось</span></div>
+<div class="stat"><strong id="deviceLimit">До 3</strong><span>Устройства</span></div>
+<div class="stat"><strong id="activeLocation">NL</strong><span>Локация</span></div>
+</div>
+<div class="subtle" id="serverProtocol">Германия • VLESS Reality</div>
+<div class="small-title" style="margin-top:16px">Персональный ключ</div>
+<div class="key" id="vpnKey">Ключ будет доступен после подтверждения подписки.</div>
+<div class="two"><button class="primary" id="addHapp">↗ Добавить в Happ</button><button class="secondary" id="copyKey">Скопировать ключ</button></div>
+</div>
+<div class="card" id="serversCard">
+<div class="server-head"><div class="small-title">🌍 Доступный сервер</div></div>
+<p class="subtle" style="margin:7px 0 10px">Сейчас доступна одна локация</p>
+<div id="serverList">
+<div class="server-row selected" data-server="de"><span class="server-flag">🇩🇪</span><span class="server-info"><span class="server-name">Германия</span><span class="server-sub">Франкфурт</span></span><span class="ping">В СЕТИ</span></div>
+</div>
+<p class="subtle" id="pingNote" style="margin:10px 0 0">Серверная локация: Германия · Франкфурт</p>
+</div>
+<div class="card">
+<div class="small-title">Как подключиться?</div>
+<p class="muted" style="font-size:12px;margin:8px 0">Установите Happ и добавьте конфигурацию VPN.</p>
+<a class="app-link" href="https://apps.apple.com/us/search?term=happ%20proxy" target="_blank" rel="noopener"><span> &nbsp; Happ для iOS</span><span>↗</span></a>
+<a class="app-link" href="https://play.google.com/store/search?q=happ&amp;c=apps" target="_blank" rel="noopener"><span>▶ &nbsp; Happ для Android</span><span>↗</span></a>
+</div>
+<div class="subtle" style="text-align:center;padding:8px">Цыган VPN · Твоя свобода в сети</div>
+</section>
+
+<section class="page" id="tariffs">
+<div class="header"><div class="brand">Тарифы</div><span class="gold-text" style="font-size:12px">ПРЕМИУМ</span></div>
+<div class="card"><div class="benefit">Безлимитные серверы</div><div class="benefit">Безлимитный LTE-трафик</div><div class="benefit">Высокая скорость в Happ</div></div>
+<div class="card">
+<div class="small-title">Количество устройств</div><p class="muted" style="font-size:11px;margin:6px 0">Базовый тариф включает 3 устройства</p>
+<div class="device-control"><button id="minus" aria-label="Уменьшить">−</button><div class="device-count"><span id="deviceCount">3</span><small>устройства</small></div><button id="plus" aria-label="Увеличить">+</button></div>
+<div class="hint" id="deviceHint"></div><p class="subtle">Каждое дополнительное устройство: +50 ₽/мес.</p>
+</div>
+<div class="section-title">Выберите срок</div>
+<div id="plans">
+<div class="plan selected" data-months="1"><div class="plan-top"><span class="plan-name">1 месяц</span><span class="radio"></span></div><div class="plan-top" style="margin-top:10px"><span class="plan-sub">Оплата за месяц</span><span class="plan-price" data-price>249 ₽</span></div></div>
+<div class="plan" data-months="3"><div class="plan-top"><span class="plan-name">3 месяца</span><span class="gold">🔥 ПОПУЛЯРНЫЙ</span><span class="radio"></span></div><div class="plan-top" style="margin-top:10px"><span class="plan-sub" data-monthly>219 ₽/мес</span><span class="plan-price" data-price>657 ₽</span></div></div>
+<div class="plan" data-months="6"><div class="plan-top"><span class="plan-name">6 месяцев</span><span class="radio"></span></div><div class="plan-top" style="margin-top:10px"><span class="plan-sub" data-monthly>189 ₽/мес</span><span class="plan-price" data-price>1 134 ₽</span></div></div>
+<div class="plan" data-months="12"><div class="plan-top"><span class="plan-name">12 месяцев</span><span class="gold">ВЫГОДНО</span><span class="radio"></span></div><div class="plan-top" style="margin-top:10px"><span class="plan-sub" data-monthly>159 ₽/мес</span><span class="plan-price" data-price>1 908 ₽</span></div></div>
+</div>
+<div class="section-title">Способ оплаты</div>
+<div id="payments">
+<label class="pay-option chosen"><input type="radio" name="payment" value="crypto" checked><span>₮</span><span>Crypto Pay · USDT</span></label>
+<label class="pay-option"><input type="radio" name="payment" value="stars"><span>⭐</span><span>Telegram Stars · XTR</span></label>
+</div>
+<div class="card" style="margin-top:15px">
+<div class="copyrow"><span class="muted">Выбранный тариф</span><strong id="summaryPlan">1 месяц</strong></div>
+<div class="copyrow"><span class="muted">Устройств</span><strong id="summaryDevices">3</strong></div>
+<div class="copyrow"><span class="muted">К оплате</span><strong id="summaryPrice" class="gold-text" style="font-size:23px">249 ₽</strong></div>
+<button class="primary" id="payButton" style="margin-top:16px">Перейти к оплате →</button>
+<p class="subtle" style="text-align:center;margin:10px 0 0">Оплата выбранного тарифа через Crypto Pay или Telegram Stars.</p>
+</div>
+</section>
+
+<section class="page" id="profile">
+<div class="header"><div class="brand"><span class="logo-wrap" style="width:48px;height:36px;flex-basis:48px"><img class="logo-image" src="logo.png" alt="Логотип Цыган VPN"></span><span>Профиль</span></div><span class="gold-text" style="font-size:11px">АККАУНТ</span></div>
+<div class="card">
+<div class="profile-head"><div class="avatar" id="avatar">Ц</div><div><div class="small-title" id="userName" style="font-size:17px">Пользователь</div><div class="muted" id="userTag" style="font-size:11px;margin-top:5px">@telegram_user</div></div></div>
+<div class="divider"></div>
+<div class="copyrow"><span class="muted">Telegram ID</span><span style="display:flex;align-items:center;gap:9px"><strong id="userId">Не определён</strong><button class="secondary" id="copyId" style="padding:7px 10px">Копировать</button></span></div>
+</div>
+<div class="card">
+<div class="small-title">🎁 Пригласи друга</div>
+<p class="muted" style="font-size:12px;line-height:1.6">Пригласи 10 новых пользователей по своей ссылке и получи 1 месяц VPN бесплатно.</p>
+<div class="key" id="refLink">https://t.me/tsygan_vpn_bot</div>
+<div class="subtle" id="inviteHint">За каждые 10 приглашённых друзей начисляется 1 месяц. Проверить прогресс можно командой /referrals в боте.</div>
+<button class="primary" id="shareRef" style="margin-top:14px">Поделиться ссылкой</button>
+</div>
+<div class="section-title">Частые вопросы</div>
+<details><summary>Как установить Happ?</summary><p>Скачайте Happ из App Store или Google Play. Откройте приложение и разрешите добавление VPN-конфигурации.</p></details>
+<details><summary>Как добавить VPN-ключ?</summary><p>После активации доступа нажмите «Добавить в Happ». После подтверждения подписки персональный ключ будет выдан автоматически.</p></details>
+<details><summary>На скольких устройствах работает VPN?</summary><p>Базовый тариф поддерживает 3 устройства. Можно увеличить количество до 10 в разделе «Тарифы».</p></details>
+<details><summary>Что делать, если VPN не подключается?</summary><p>Проверьте интернет, обновите Happ и попробуйте повторно импортировать конфигурацию. Если проблема осталась, напишите в поддержку.</p></details>
+<details><summary>Как продлить подписку?</summary><p>Откройте вкладку «Тарифы», выберите срок и способ оплаты. После подтверждения платежа подписка продлится.</p></details>
+<button class="primary" id="support" style="margin-top:17px">✉ Написать в поддержку</button>
+<p class="subtle" style="text-align:center;margin-top:17px">Цыган VPN · Версия 2.0.0</p>
+</section>
+
+<nav class="nav">
+<button class="active" data-page="home"><span class="navicon">⌂</span>Главная</button>
+<button data-page="tariffs"><span class="navicon">♛</span>Тарифы</button>
+<button data-page="profile"><span class="navicon">◉</span>Профиль</button>
+</nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const tg=window.Telegram?.WebApp;
+try{tg?.ready();tg?.expand();tg?.setHeaderColor('#000000');tg?.setBackgroundColor('#000000')}catch(e){}
+const servers={
+ de:{name:'Германия',flag:'🇩🇪',code:'DE'}
+};
+let active=false,devices=3,months=1,currency='crypto',selectedServer='de',subscriptionEnd=null,inviteCount=0;
+const base={1:249,3:657,6:1134,12:1908};
+ let subscriptionUrl=null;
+const names={1:'1 месяц',3:'3 месяца',6:'6 месяцев',12:'12 месяцев'};
+const fmt=n=>n.toLocaleString('ru-RU');
+const storageKey='cyganvpn_subscription_v1_'+(tg?.initDataUnsafe?.user?.id||'guest');
+const loadSubscription=()=>{try{return JSON.parse(localStorage.getItem(storageKey)||'null')}catch(e){return null}};
+const saveSubscription=()=>{try{localStorage.setItem(storageKey,JSON.stringify({active,expiresAt:subscriptionEnd,subscriptionUrl,server:selectedServer,devices,updatedAt:Date.now()}))}catch(e){}};
+function haptic(kind='light'){
+ try{if(kind==='success')tg?.HapticFeedback?.notificationOccurred('success');else if(kind==='error')tg?.HapticFeedback?.notificationOccurred('error');else tg?.HapticFeedback?.impactOccurred(kind)}catch(e){}
+}
+function toast(s){$('toast').textContent=s;$('toast').style.display='block';clearTimeout(window.gyToast);window.gyToast=setTimeout(()=>$('toast').style.display='none',2400)}
+function page(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===p));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));haptic('soft')}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>page(b.dataset.page)));
+$('buyFromHome').onclick=()=>{haptic();page('tariffs')};
+ $('trialButton').onclick=()=>{
+  haptic('medium');
+  const url='https://t.me/tsygan_vpn_bot?start=trial';
+  if(tg?.openTelegramLink)tg.openTelegramLink(url);else window.open(url,'_blank','noopener');
+ };
+
+function setActive(v,end=null){
+ active=Boolean(v);
+ if(active){subscriptionEnd=end||subscriptionEnd||Date.now()+30*86400000}else{subscriptionEnd=null}
+ $('homeStatus').textContent=active?'АКТИВНА':'НЕ АКТИВНА';
+ $('homeStatus').classList.toggle('on',active);
+ $('bannerStatus').textContent=active?'ПОДПИСКА АКТИВНА':'ДОСТУП НЕ АКТИВЕН';
+ $('defaultBanner').style.display=active?'none':'flex';
+ $('vipCard').style.display=active?'block':'none';
+ $('inactiveCard').style.display=active?'none':'block';
+ $('activeCard').style.display=active?'block':'none';
+ $('daysLeft').textContent=active&&subscriptionEnd?Math.max(0,Math.ceil((subscriptionEnd-Date.now())/86400000))+' дней':'—';
+ $('deviceLimit').textContent='До '+devices;
+ updateServerKey();updateCountdown();saveSubscription();
+}
+
+function updateCountdown(){
+ if(!active||!subscriptionEnd)return;
+ const left=Math.max(0,subscriptionEnd-Date.now());
+ const d=Math.floor(left/86400000),h=Math.floor(left%86400000/3600000),m=Math.floor(left%3600000/60000),sec=Math.floor(left%60000/1000);
+ $('countdown').textContent=String(d).padStart(2,'0')+'д '+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');
+ if(left===0){setActive(false);toast('Срок доступа завершён')}
+}
+
+setInterval(updateCountdown,1000);
+
+function updateServerKey(){
+ const srv=servers.de;
+ $('activeLocation').textContent=srv.code;
+ $('serverProtocol').textContent=srv.name+' • Сервер выбран';
+ $('vpnKey').textContent=subscriptionUrl||'Персональный ключ появится после подтверждения доступа.';
+}
+function selectServer(id){
+ selectedServer=id;
+ document.querySelectorAll('.server-row').forEach(row=>row.classList.toggle('selected',row.dataset.server===id));
+ updateServerKey();saveSubscription();haptic('selection');
+ toast('Доступная локация: Германия');
+}
+document.querySelectorAll('.server-row').forEach(row=>row.addEventListener('click',()=>selectServer(row.dataset.server)));
+// Доступ оформляется только после выбора платного тарифа.
+
+function displayAmount(rubles){return fmt(rubles)+' ₽';}
+function total(){return base[months]+(devices-3)*50*months}
+function renderPrices(){
+ $('deviceCount').textContent=devices;$('summaryDevices').textContent=devices;
+ document.querySelectorAll('.plan').forEach(p=>{
+ const m=Number(p.dataset.months),rubles=base[m]+(devices-3)*50*m;
+ p.classList.toggle('selected',m===months);
+ p.querySelector('[data-price]').textContent=displayAmount(rubles);
+ const sub=p.querySelector('[data-monthly]');
+ if(sub)sub.textContent=displayAmount(rubles/m).replace(/\.0(?= USDT)/,'')+'/мес';
+ });
+ $('summaryPlan').textContent=names[months];$('summaryPrice').textContent=displayAmount(total());$('payButton').textContent='Перейти к оплате →';
+ $('deviceLimit').textContent='До '+devices;
+}
+$('minus').onclick=()=>{haptic();if(devices<=3){$('deviceHint').textContent='Минимальное количество устройств — 3';toast('Минимум 3 устройства');haptic('error');return}devices--;$('deviceHint').textContent='';renderPrices()};
+$('plus').onclick=()=>{haptic();if(devices>=10){toast('Максимум 10 устройств');haptic('error');return}devices++;$('deviceHint').textContent='';renderPrices()};
+document.querySelectorAll('.plan').forEach(p=>p.addEventListener('click',()=>{haptic('selection');months=Number(p.dataset.months);renderPrices()}));
+document.querySelectorAll('input[name="payment"]').forEach(r=>r.addEventListener('change',()=>{
+ haptic('selection');currency=r.value;
+ document.querySelectorAll('.pay-option').forEach(x=>x.classList.toggle('chosen',x.querySelector('input').checked));
+ renderPrices();
+}));
+$('payButton').onclick=()=>{
+ haptic('medium');
+ const method=document.querySelector('input[name="payment"]:checked')?.value||'crypto';
+ const payload='pay_'+method+'_'+months+'_'+devices;
+ const url='https://t.me/tsygan_vpn_bot?start='+encodeURIComponent(payload);
+ if(tg?.openTelegramLink)tg.openTelegramLink(url);else window.open(url,'_blank','noopener');
+};
+
+async function copy(s){
+ if(!s){toast('Ключ ещё не получен');haptic('error');return}
+ try{
+  if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(s)}
+  else{
+   const area=document.createElement('textarea');area.value=s;area.style.position='fixed';area.style.opacity='0';
+   document.body.appendChild(area);area.select();const ok=document.execCommand('copy');area.remove();if(!ok)throw new Error('copy failed');
+  }
+  toast('Ссылка подписки скопирована');haptic('success');
+ }catch(e){toast('Не удалось скопировать');haptic('error')}
+}
+$('copyKey').onclick=()=>{haptic();copy(subscriptionUrl)};
+$('addHapp').onclick=()=>{
+ haptic('medium');
+ if(!subscriptionUrl){toast('Ссылка подписки ещё не получена');return}
+ window.location.href='happ://add/'+encodeURIComponent(subscriptionUrl);
+};
+$('copyId').onclick=()=>{const id=$('userId').textContent;if(id==='Не определён')toast('Telegram ID недоступен');else copy(id)};
+
+const telegramUser=tg?.initDataUnsafe?.user;
+const referralCode=telegramUser?.id?String(telegramUser.id):null;
+const referralLink=referralCode?'https://t.me/tsygan_vpn_bot?start=ref_'+referralCode:'Открой приложение через Telegram, чтобы получить персональную ссылку';
+$('refLink').textContent=referralLink;
+$('shareRef').onclick=()=>{
+ haptic('medium');
+ if(!referralCode){toast('Открой Mini App через Telegram');return}
+ const shareUrl='https://t.me/share/url?url='+encodeURIComponent(referralLink)+'&text='+encodeURIComponent('Попробуй Цыган VPN!');
+ if(tg?.openTelegramLink)tg.openTelegramLink(shareUrl);else window.open(shareUrl,'_blank','noopener');
+};
+$('support').onclick=()=>{haptic();const url='https://t.me/tsygan_support_bot';if(tg?.openTelegramLink)tg.openTelegramLink(url);else window.open(url,'_blank','noopener')};
+
+if(telegramUser){
+ $('userName').textContent=[telegramUser.first_name,telegramUser.last_name].filter(Boolean).join(' ')||'Пользователь';
+ $('userTag').textContent=telegramUser.username?'@'+telegramUser.username:'Telegram';
+ $('userId').textContent=String(telegramUser.id);
+ $('avatar').textContent=(telegramUser.first_name||'Ц').slice(0,1).toUpperCase();
+ if(telegramUser.photo_url){const img=document.createElement('img');img.alt='Аватар';img.src=telegramUser.photo_url;img.style.cssText='width:100%;height:100%;object-fit:cover';$('avatar').replaceChildren(img)}
+}
+// Backend должен вызывать этот метод только после серверной проверки оплаты/выдачи доступа.
+window.CyganVPN=window.CyganVPN||{};
+window.CyganVPN.applyVerifiedSubscription=({expiresAt,server='de',devices:deviceCount=3}={})=>{
+ const expiry=Number(expiresAt);
+ if(!Number.isFinite(expiry)||expiry<=Date.now())return false;
+ selectedServer='de';devices=Math.min(10,Math.max(3,Number(deviceCount)||3));
+ document.querySelectorAll('.server-row').forEach(row=>row.classList.toggle('selected',row.dataset.server===selectedServer));
+ renderPrices();setActive(true,expiry);return true;
+};
+const saved=loadSubscription();
+if(saved){
+ selectedServer='de';
+ devices=Math.min(10,Math.max(3,Number(saved.devices)||3));
+ subscriptionEnd=Number(saved.expiresAt)||null;
+ subscriptionUrl=saved.subscriptionUrl||null;
+ active=Boolean(saved.active&&subscriptionEnd&&subscriptionEnd>Date.now());
+ if(!active)subscriptionEnd=null;
+ document.querySelectorAll('.server-row').forEach(row=>row.classList.toggle('selected',row.dataset.server===selectedServer));
+}
+
+// Параметры персональной ссылки из бота имеют приоритет над сохранённым состоянием.
+function parseExpiry(value){
+ if(!value)return null;
+ let n=Number(value);
+ if(Number.isFinite(n)&&n>0){if(n<100000000000)n*=1000;return n}
+ const parsed=Date.parse(value);
+ return Number.isFinite(parsed)?parsed:null;
+}
+const params=new URLSearchParams(window.location.search);
+const incomingSub=params.get('sub');
+const incomingExp=parseExpiry(params.get('exp'));
+const incomingDev=params.get('dev');
+if(incomingSub&&incomingExp&&incomingExp>Date.now()){
+ subscriptionUrl=incomingSub;subscriptionEnd=incomingExp;active=true;
+ const deviceValue=Number(incomingDev);
+ if(incomingDev&&Number.isFinite(deviceValue)&&deviceValue>0)devices=Math.min(10,Math.max(3,Math.floor(deviceValue)));
+ document.querySelectorAll('.server-row').forEach(row=>row.classList.toggle('selected',row.dataset.server===selectedServer));
+}
+renderPrices();setActive(active,subscriptionEnd);updateServerKey();
+})();
+</script>
+</body>
+</html>
