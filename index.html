@@ -350,7 +350,7 @@ $('copyKey').onclick=()=>{haptic();copy(subscriptionUrl)};
 $('addHapp').onclick=()=>{
  haptic('medium');
  if(!subscriptionUrl){toast('Ссылка подписки ещё не получена');return}
-const goUrl=new URL('go.html?url='+encodeURIComponent(subscriptionUrl),window.location.href).href;
+const goUrl=window.location.origin+'/tsygan-vpn/go.html?url='+encodeURIComponent(subscriptionUrl);
 if(tg&&tg.openLink){tg.openLink(goUrl);}else{window.open(goUrl,'_blank');}
 };
 $('copyId').onclick=()=>{const id=$('userId').textContent;if(id==='Не определён')toast('Telegram ID недоступен');else copy(id)};
