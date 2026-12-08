@@ -350,7 +350,8 @@ $('copyKey').onclick=()=>{haptic();copy(subscriptionUrl)};
 $('addHapp').onclick=()=>{
  haptic('medium');
  if(!subscriptionUrl){toast('Ссылка подписки ещё не получена');return}
- window.location.href='happ://add/'+encodeURIComponent(subscriptionUrl);
+const goUrl=new URL('go.html?url='+encodeURIComponent(subscriptionUrl),window.location.href).href;
+if(tg&&tg.openLink){tg.openLink(goUrl);}else{window.open(goUrl,'_blank');}
 };
 $('copyId').onclick=()=>{const id=$('userId').textContent;if(id==='Не определён')toast('Telegram ID недоступен');else copy(id)};
 
