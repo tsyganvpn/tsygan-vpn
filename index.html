@@ -1,669 +1,1112 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#07060d">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Цыган VPN</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<style>
-/* ============ ТОКЕНЫ ============ */
-:root{
-  --bg:#07060d;
-  --bg2:#0c0a16;
-  --surface:rgba(255,255,255,.045);
-  --surface2:rgba(255,255,255,.075);
-  --stroke:rgba(255,255,255,.09);
-  --stroke2:rgba(168,85,247,.28);
-  --purple:#8b5cf6;
-  --purple2:#a855f7;
-  --purple3:#c084fc;
-  --text:#f6f4ff;
-  --muted:#a39db9;
-  --ok:#34d399;
-  --warn:#fbbf24;
-  --r-xl:30px;
-  --r-lg:24px;
-  --r-md:16px;
-  --r-sm:12px;
-  --sat:env(safe-area-inset-top,0px);
-  --sab:env(safe-area-inset-bottom,0px);
-  --ease:cubic-bezier(.22,1,.36,1);
-}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;background:var(--bg);color:var(--text)}
-body{
-  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-  font-size:15px;line-height:1.45;
-  -webkit-font-smoothing:antialiased;
-  overflow-x:hidden;
-  min-height:100vh;
-}
-body.locked{overflow:hidden}
-button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
-a{color:inherit;text-decoration:none}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#07070B">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Цыган VPN — свободный интернет без границ и тормозов.">
+  <title>Цыган VPN — Интернет без границ</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07070B;
+      --bg-soft: #0c0b12;
+      --glass: rgba(21, 17, 29, .72);
+      --glass-strong: rgba(25, 19, 35, .9);
+      --glass-light: rgba(255,255,255,.045);
+      --line: rgba(192, 132, 252, .17);
+      --line-strong: rgba(160, 0, 224, .52);
+      --purple: #8000E0;
+      --purple-2: #A000E0;
+      --lilac: #C084FC;
+      --text: #F7F2FC;
+      --muted: #9B92A8;
+      --green: #5FE0A0;
+      --amber: #FFBF69;
+      --danger: #FF758F;
+      --radius-xl: 27px;
+      --radius-lg: 21px;
+      --radius-md: 16px;
+      --shadow: 0 24px 70px rgba(0,0,0,.42);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
 
-/* ============ ФОН ============ */
-.glow{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.glow i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55}
-.glow i:nth-child(1){width:320px;height:320px;top:-110px;left:-90px;background:#7c3aed}
-.glow i:nth-child(2){width:280px;height:280px;top:34%;right:-120px;background:#a855f7;opacity:.35}
-.glow i:nth-child(3){width:340px;height:340px;bottom:-150px;left:10%;background:#4c1d95;opacity:.5}
+    * { box-sizing: border-box; }
+    html { min-height: 100%; background: var(--bg); scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 50% -18%, rgba(128,0,224,.22), transparent 42%),
+        radial-gradient(ellipse at 100% 35%, rgba(74,19,112,.11), transparent 34%),
+        var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      padding: calc(var(--safe-top) + 10px) 0 calc(112px + var(--safe-bottom));
+    }
 
-/* ============ SPLASH ============ */
-#splash{
-  position:fixed;inset:0;z-index:200;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
-  background:radial-gradient(120% 80% at 50% 0%,#1a1033 0%,#07060d 62%);
-  transition:opacity .42s var(--ease),transform .42s var(--ease);
-}
-#splash.done{opacity:0;transform:scale(1.04);pointer-events:none}
-.sp-logo{width:104px;height:104px;border-radius:30px;position:relative;display:grid;place-items:center;
-  background:linear-gradient(145deg,rgba(168,85,247,.32),rgba(124,58,237,.08));
-  border:1px solid rgba(192,132,252,.35);
-  box-shadow:0 18px 50px rgba(124,58,237,.45),inset 0 1px 0 rgba(255,255,255,.18);
-  animation:spPop .6s var(--ease) both}
-.sp-logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:30px}
-.sp-mark{font-size:44px;font-weight:800;letter-spacing:-1px;
-  background:linear-gradient(135deg,#fff,#c084fc);-webkit-background-clip:text;background-clip:text;color:transparent}
-.sp-name{font-size:20px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
-.sp-sub{font-size:11px;letter-spacing:.24em;color:var(--muted);text-transform:uppercase;margin-top:-12px}
-.sp-bar{width:168px;height:4px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden}
-.sp-bar b{display:block;height:100%;width:0;border-radius:99px;
-  background:linear-gradient(90deg,var(--purple),var(--purple3));
-  animation:spLoad .5s var(--ease) forwards}
-@keyframes spLoad{to{width:100%}}
-@keyframes spPop{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:scale(1)}}
+    button, input, a { font: inherit; }
+    button { color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--lilac); outline-offset: 3px; }
+    a { color: inherit; }
+    .app-shell { width: min(100% - 34px, 560px); margin: 0 auto; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:14px; margin: 5px 0 26px; }
+    .brand { display:flex; align-items:center; gap:12px; min-width:0; }
+    .brand-logo {
+      width:46px; height:46px; flex:0 0 46px; border-radius:50%; overflow:hidden;
+      border:1px solid rgba(192,132,252,.68); background:#09070e;
+      box-shadow:0 0 18px rgba(128,0,224,.28), 0 0 34px rgba(160,0,224,.16);
+    }
+    .brand-logo img, .splash-logo img, .hero-mark img { display:block; width:100%; height:100%; object-fit:cover; }
+    .brand-name { font-size:15px; font-weight:900; letter-spacing:1.75px; line-height:1.05; }
+    .brand-tagline { margin-top:5px; color:#BBA7D0; font-size:9px; font-weight:700; letter-spacing:1.7px; text-transform:uppercase; }
+    .top-pill { padding:9px 12px; border:1px solid var(--line); border-radius:999px; background:rgba(255,255,255,.035); color:#CDB4E5; font-size:10px; font-weight:800; letter-spacing:.8px; white-space:nowrap; }
 
-/* ============ КАРКАС ============ */
-#app{position:relative;z-index:1;padding:calc(var(--sat) + 14px) 16px calc(var(--sab) + 104px);max-width:560px;margin:0 auto}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
-.brand{display:flex;align-items:center;gap:11px;min-width:0}
-.logo{width:42px;height:42px;border-radius:13px;position:relative;display:grid;place-items:center;flex:none;
-  background:linear-gradient(145deg,rgba(168,85,247,.34),rgba(124,58,237,.1));
-  border:1px solid rgba(192,132,252,.32);overflow:hidden}
-.logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.logo span{font-weight:800;font-size:18px;background:linear-gradient(135deg,#fff,#c084fc);-webkit-background-clip:text;background-clip:text;color:transparent}
-.brand b{display:block;font-size:15px;font-weight:800;letter-spacing:.08em}
-.brand small{display:block;font-size:10px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase}
-.pill{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:99px;font-size:11px;font-weight:700;
-  letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
-  background:var(--surface);border:1px solid var(--stroke);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-.pill i{width:7px;height:7px;border-radius:50%;background:#6b6580;transition:background .3s}
-.pill.on{color:#d9fbee;border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.1)}
-.pill.on i{background:var(--ok);box-shadow:0 0 10px var(--ok);animation:pulse 2s infinite}
-@keyframes pulse{50%{opacity:.35}}
+    .eyebrow { color:var(--lilac); font-size:10px; font-weight:850; letter-spacing:2px; text-transform:uppercase; }
+    .page-title { margin:8px 0 5px; font-size:clamp(29px, 7vw, 39px); line-height:1.02; letter-spacing:-1.7px; font-weight:850; }
+    .page-subtitle { margin:0 0 19px; color:var(--muted); font-size:13px; line-height:1.55; }
 
-/* ============ КАРТОЧКИ ============ */
-.card{
-  position:relative;border-radius:var(--r-lg);padding:18px;margin-bottom:14px;
-  background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.02));
-  border:1px solid var(--stroke);
-  backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);
-  box-shadow:0 14px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08);
-  animation:rise .55s var(--ease) both;
-}
-.card:nth-of-type(1){animation-delay:.04s}
-.card:nth-of-type(2){animation-delay:.1s}
-.card:nth-of-type(3){animation-delay:.16s}
-@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-.card.hero{
-  background:linear-gradient(150deg,rgba(139,92,246,.34),rgba(168,85,247,.1) 46%,rgba(255,255,255,.03));
-  border-color:var(--stroke2);
-  box-shadow:0 20px 60px rgba(124,58,237,.28),inset 0 1px 0 rgba(255,255,255,.16)
-}
-.card h2{margin:0 0 4px;font-size:17px;font-weight:800;letter-spacing:-.01em}
-.card h3{margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.muted{color:var(--muted);font-size:13px;margin:0}
+    .glass-card {
+      position:relative; overflow:hidden; margin:0 0 14px; padding:19px;
+      border:1px solid var(--line); border-radius:var(--radius-lg);
+      background:linear-gradient(145deg, rgba(28,21,39,.80), rgba(11,10,16,.72));
+      box-shadow:0 12px 38px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.055);
+      backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
+    }
+    .glass-card h2, .glass-card h3 { margin:0; }
+    .card-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:13px; }
+    .card-title { font-size:15px; font-weight:800; letter-spacing:-.25px; }
+    .card-note { color:var(--muted); font-size:11px; line-height:1.5; }
 
-.rows{margin-top:14px;display:grid;gap:1px;border-radius:var(--r-md);overflow:hidden;background:var(--stroke)}
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;background:rgba(12,10,22,.72)}
-.row span{font-size:13px;color:var(--muted)}
-.row b{font-size:13px;font-weight:700;text-align:right}
+    .hero {
+      isolation:isolate; min-height:330px; padding:22px; border-radius:var(--radius-xl);
+      border:1px solid rgba(192,132,252,.30);
+      background:
+        radial-gradient(ellipse at 76% 10%, rgba(160,0,224,.25), transparent 44%),
+        linear-gradient(145deg, rgba(34,20,49,.92), rgba(11,9,16,.93) 68%);
+      box-shadow:0 24px 70px rgba(0,0,0,.34), 0 0 45px rgba(128,0,224,.13), inset 0 1px rgba(255,255,255,.12);
+    }
+    .hero::before {
+      content:""; position:absolute; z-index:-1; width:270px; height:270px; right:-100px; top:-104px;
+      border:1px solid rgba(192,132,252,.16); border-radius:50%;
+      box-shadow:0 0 0 22px rgba(160,0,224,.025), 0 0 0 48px rgba(160,0,224,.018), 0 0 55px rgba(128,0,224,.18);
+    }
+    .hero::after {
+      content:""; position:absolute; z-index:-1; inset:0;
+      background:linear-gradient(115deg, transparent 25%, rgba(255,255,255,.035) 48%, transparent 64%);
+      transform:translateX(-100%); animation:hero-sheen 8s ease-in-out infinite;
+      pointer-events:none;
+    }
+    @keyframes hero-sheen { 0%,65% { transform:translateX(-100%); } 82%,100% { transform:translateX(100%); } }
+    .hero-top { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+    .hero-brandline { font-size:10px; font-weight:900; letter-spacing:1.65px; color:#D8C4EC; }
+    .state-chip { display:inline-flex; align-items:center; gap:7px; padding:8px 10px; border-radius:999px; border:1px solid rgba(255,255,255,.12); background:rgba(4,4,8,.35); font-size:9px; font-weight:850; letter-spacing:.7px; white-space:nowrap; }
+    .state-chip::before { content:""; width:7px; height:7px; flex:0 0 7px; border-radius:50%; background:#8C8495; }
+    .state-chip.active { color:var(--green); border-color:rgba(95,224,160,.28); }
+    .state-chip.active::before { background:var(--green); box-shadow:0 0 0 4px rgba(95,224,160,.10), 0 0 13px var(--green); animation:status-pulse 1.8s ease-in-out infinite; }
+    .state-chip.expired { color:var(--amber); border-color:rgba(255,191,105,.26); }
+    .state-chip.expired::before { background:var(--amber); box-shadow:0 0 11px rgba(255,191,105,.55); }
+    @keyframes status-pulse { 50% { box-shadow:0 0 0 7px rgba(95,224,160,.025), 0 0 18px var(--green); } }
+    .hero-copy { margin-top:31px; max-width:370px; }
+    .hero-title { margin:0; font-size:clamp(29px, 7.3vw, 38px); line-height:1.02; letter-spacing:-1.6px; font-weight:850; }
+    .hero-description { margin:9px 0 0; max-width:300px; color:#B7AFC3; font-size:12px; line-height:1.55; }
+    .hero-expiry { margin-top:24px; }
+    .hero-date-label { color:#9F91AE; font-size:9px; font-weight:800; letter-spacing:1.55px; text-transform:uppercase; }
+    .hero-date { margin-top:5px; font-size:25px; font-weight:850; letter-spacing:-.8px; }
+    .hero-meta { margin-top:5px; color:#C9B9D8; font-size:11px; }
+    .hero-actions { display:grid; grid-template-columns:1fr; gap:9px; margin-top:20px; }
+    .primary-btn, .secondary-btn, .soft-btn {
+      display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:51px; width:100%;
+      padding:13px 15px; border-radius:15px; border:1px solid transparent; text-align:center; text-decoration:none;
+      font-size:13px; font-weight:850; transition:transform .18s ease, filter .18s ease, background .18s ease;
+    }
+    .primary-btn {
+      position:relative; overflow:hidden; color:white; border-color:rgba(224,190,255,.27);
+      background:linear-gradient(110deg, #7600CF, #A000E0 54%, #7D10C8);
+      box-shadow:0 10px 28px rgba(128,0,224,.28), inset 0 1px 0 rgba(255,255,255,.21);
+    }
+    .primary-btn::after { content:""; position:absolute; top:-70%; left:-45%; width:35%; height:240%; transform:rotate(22deg); background:rgba(255,255,255,.18); filter:blur(4px); animation:button-glint 5s ease-in-out infinite; }
+    @keyframes button-glint { 0%,55% { left:-45%; } 75%,100% { left:130%; } }
+    .secondary-btn { color:#E9D8FA; background:rgba(255,255,255,.045); border-color:var(--line); }
+    .soft-btn { color:#D4C1E5; background:rgba(128,0,224,.10); border-color:rgba(160,0,224,.23); }
+    .primary-btn:active, .secondary-btn:active, .soft-btn:active { transform:scale(.975); filter:brightness(1.13); }
+    .primary-btn:disabled, .secondary-btn:disabled { opacity:.42; cursor:not-allowed; }
 
-.badge{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:99px;font-size:11px;font-weight:800;
-  letter-spacing:.08em;text-transform:uppercase;background:rgba(52,211,153,.14);color:#b9f6dd;border:1px solid rgba(52,211,153,.32)}
-.badge.off{background:rgba(255,255,255,.06);color:var(--muted);border-color:var(--stroke)}
-.badge i{width:6px;height:6px;border-radius:50%;background:currentColor}
-.big{font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1.05;margin:14px 0 2px}
-.big small{font-size:14px;font-weight:600;color:var(--muted);letter-spacing:0;margin-left:6px}
-.subline{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.clock{font-variant-numeric:tabular-nums;font-weight:700;color:var(--purple3)}
+    .feature-grid { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin:14px 0; }
+    .feature-tile { display:block; width:100%; min-height:82px; padding:14px; border:1px solid rgba(192,132,252,.15); border-radius:17px; background:linear-gradient(145deg, rgba(25,21,34,.78), rgba(10,9,14,.62)); color:inherit; text-align:left; cursor:pointer; backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); transition:transform .18s ease,border-color .18s ease; }
+    .feature-tile:active { transform:scale(.975); border-color:rgba(192,132,252,.45); }
+    .feature-icon { font-size:17px; }
+    .feature-title { margin-top:8px; font-size:11px; font-weight:850; }
+    .feature-desc { margin-top:4px; color:var(--muted); font-size:10px; line-height:1.35; }
 
-/* ============ КНОПКИ ============ */
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;padding:14px 18px;
-  border-radius:var(--r-md);font-size:15px;font-weight:700;letter-spacing:.01em;
-  transition:transform .16s var(--ease),filter .2s,opacity .2s}
-.btn:active{transform:scale(.97)}
-.btn.primary{color:#fff;background:linear-gradient(135deg,#7c3aed,#a855f7 55%,#c084fc);
-  box-shadow:0 12px 30px rgba(124,58,237,.45),inset 0 1px 0 rgba(255,255,255,.28)}
-.btn.ghost{background:var(--surface2);border:1px solid var(--stroke);color:var(--text)}
-.btn.sm{min-height:44px;font-size:14px;padding:10px 14px;border-radius:var(--r-sm)}
-.btn[disabled]{opacity:.42;pointer-events:none}
-.stack{display:grid;gap:10px;margin-top:16px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .key-card { padding:18px; }
+    .key-box { display:flex; align-items:center; min-height:51px; margin:12px 0; padding:12px 13px; overflow:hidden; border:1px solid rgba(192,132,252,.17); border-radius:13px; background:rgba(4,4,8,.64); color:#DCC9EE; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:10px; line-height:1.5; overflow-wrap:anywhere; }
+    .key-actions { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+    .key-actions button { min-height:48px; font-size:12px; }
+    .mini-caption { margin:8px 0 0; color:#8F879A; font-size:10px; line-height:1.45; }
 
-/* ============ КЛЮЧ ============ */
-.keybox{display:flex;align-items:center;gap:10px;padding:13px 14px;border-radius:var(--r-md);
-  background:rgba(8,7,15,.72);border:1px solid var(--stroke);margin:12px 0}
-.keybox code{flex:1;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;
-  color:#d8d2ee;word-break:break-all;line-height:1.4}
-.keybox.empty code{color:var(--muted);font-family:inherit;font-size:13px}
+    .referral-card { background:radial-gradient(ellipse at 100% 0%, rgba(128,0,224,.15), transparent 47%), linear-gradient(145deg,rgba(24,18,34,.82),rgba(10,9,14,.76)); }
+    .referral-lead { margin:6px 0 0; color:var(--muted); font-size:11px; line-height:1.55; }
+    .ref-progress-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:17px; font-size:11px; }
+    .ref-progress-head strong { color:#EAD7FC; }
+    .progress-track { height:8px; margin:9px 0 12px; overflow:hidden; border-radius:99px; border:1px solid rgba(192,132,252,.12); background:rgba(0,0,0,.36); }
+    .progress-fill { width:0%; height:100%; border-radius:inherit; background:linear-gradient(90deg,var(--purple),var(--lilac)); box-shadow:0 0 13px rgba(160,0,224,.6); transition:width .5s ease; }
+    .ref-link { display:flex; align-items:center; min-height:45px; padding:10px 12px; border:1px solid rgba(192,132,252,.16); border-radius:12px; background:rgba(0,0,0,.26); color:#D5C2E8; font-size:10px; overflow-wrap:anywhere; }
+    .ref-actions { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:10px; }
+    .ref-actions button { min-height:45px; font-size:11px; }
 
-/* ============ РЕФЕРАЛЫ ============ */
-.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:12px 0 8px}
-.bar b{display:block;height:100%;width:0;border-radius:99px;transition:width .7s var(--ease);
-  background:linear-gradient(90deg,var(--purple),var(--purple3))}
-.barline{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
-.barline b{color:var(--text);font-weight:700}
+    .legal-links { display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:5px 0 8px; }
+    .legal-link { padding:11px 8px; border:1px solid rgba(192,132,252,.12); border-radius:12px; color:#8E849A; background:rgba(255,255,255,.018); font-size:10px; text-align:center; }
+    .footer-note { margin:10px 0 0; color:#676071; font-size:9px; text-align:center; letter-spacing:.35px; }
 
-/* ============ НАВИГАЦИЯ ============ */
-.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--sab) + 12px);z-index:50;
-  width:calc(100% - 24px);max-width:528px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px;
-  border-radius:24px;background:rgba(14,12,24,.82);border:1px solid var(--stroke);
-  backdrop-filter:blur(26px) saturate(150%);-webkit-backdrop-filter:blur(26px) saturate(150%);
-  box-shadow:0 16px 44px rgba(0,0,0,.5)}
-.nav button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 4px;border-radius:18px;
-  font-size:10px;font-weight:700;letter-spacing:.02em;color:var(--muted);transition:color .2s,background .2s,transform .16s var(--ease)}
-.nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.nav button:active{transform:scale(.92)}
-.nav button.active{color:#fff;background:linear-gradient(160deg,rgba(139,92,246,.42),rgba(168,85,247,.14))}
+    .bottom-nav {
+      position:fixed; z-index:30; left:50%; bottom:calc(10px + var(--safe-bottom)); transform:translateX(-50%);
+      display:grid; grid-template-columns:repeat(4,1fr); gap:3px; width:min(calc(100% - 24px), 540px);
+      padding:7px; border:1px solid rgba(192,132,252,.18); border-radius:22px;
+      background:rgba(15,12,21,.88); box-shadow:0 13px 45px rgba(0,0,0,.5), inset 0 1px rgba(255,255,255,.06);
+      backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px);
+    }
+    .nav-btn { min-width:0; min-height:52px; border:0; border-radius:15px; color:#837B8D; background:transparent; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; font-size:9px; font-weight:750; transition:all .18s ease; }
+    .nav-btn .nav-icon { font-size:18px; line-height:1; }
+    .nav-btn.active { color:#F1DFFF; background:linear-gradient(145deg,rgba(128,0,224,.24),rgba(160,0,224,.08)); box-shadow:inset 0 0 0 1px rgba(192,132,252,.14); }
 
-/* ============ ШТОРКИ ============ */
-#backdrop{position:fixed;inset:0;z-index:70;background:rgba(4,3,9,.68);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
-  opacity:0;pointer-events:none;transition:opacity .32s var(--ease)}
-#backdrop.show{opacity:1;pointer-events:auto}
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:80;max-width:560px;margin:0 auto;
-  max-height:90vh;overflow-y:auto;-webkit-overflow-scrolling:touch;
-  padding:10px 16px calc(var(--sab) + 22px);
-  border-radius:var(--r-xl) var(--r-xl) 0 0;
-  background:linear-gradient(180deg,#17122b 0%,#0c0a16 100%);
-  border:1px solid var(--stroke);border-bottom:0;
-  box-shadow:0 -24px 70px rgba(0,0,0,.6);
-  transform:translateY(104%);transition:transform .42s var(--ease);visibility:hidden}
-.sheet.open{transform:translateY(0);visibility:visible}
-.grab{width:42px;height:5px;border-radius:99px;background:rgba(255,255,255,.16);margin:2px auto 14px}
-.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
-.sheet-head h2{margin:0;font-size:20px;font-weight:800;letter-spacing:-.01em}
-.x{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--surface2);
-  border:1px solid var(--stroke);color:var(--muted);font-size:16px;flex:none}
+    .overlay { position:fixed; z-index:50; inset:0; display:flex; align-items:flex-end; justify-content:center; padding:0; background:rgba(0,0,0,.62); opacity:0; visibility:hidden; transition:opacity .24s ease, visibility .24s ease; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
+    .overlay.open { opacity:1; visibility:visible; }
+    .sheet {
+      width:min(100%, 590px); max-height:min(90vh, 900px); overflow:auto; overscroll-behavior:contain;
+      padding:10px 19px calc(22px + var(--safe-bottom)); border:1px solid rgba(192,132,252,.25); border-bottom:0;
+      border-radius:26px 26px 0 0; background:linear-gradient(160deg,rgba(27,21,37,.98),rgba(9,8,13,.985) 70%);
+      box-shadow:0 -25px 80px rgba(0,0,0,.56); transform:translateY(35px) scale(.99); transition:transform .32s cubic-bezier(.2,.82,.22,1);
+    }
+    .overlay.open .sheet { transform:translateY(0) scale(1); }
+    .sheet-grabber { width:40px; height:4px; margin:2px auto 17px; border-radius:10px; background:rgba(255,255,255,.22); }
+    .sheet-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:17px; }
+    .sheet-title { margin:0; font-size:24px; line-height:1.05; letter-spacing:-.9px; font-weight:850; }
+    .sheet-subtitle { margin:7px 0 0; color:var(--muted); font-size:11px; line-height:1.45; }
+    .close-btn { display:grid; place-items:center; width:34px; height:34px; flex:0 0 34px; border:1px solid var(--line); border-radius:50%; background:rgba(255,255,255,.055); color:#D8CBE5; font-size:19px; }
+    .sheet-section-title { margin:18px 0 9px; color:#BCA9CF; font-size:10px; font-weight:850; letter-spacing:1.5px; text-transform:uppercase; }
 
-/* ============ ТАРИФЫ ============ */
-.benefits{display:grid;gap:8px;margin-bottom:16px}
-.benefits div{display:flex;align-items:center;gap:10px;font-size:13px;color:#dcd6f0}
-.benefits i{width:20px;height:20px;border-radius:50%;flex:none;display:grid;place-items:center;font-style:normal;font-size:11px;
-  background:rgba(139,92,246,.22);color:var(--purple3);border:1px solid rgba(168,85,247,.3)}
-.label{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:18px 0 10px}
-.counter{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px;border-radius:var(--r-md);
-  background:var(--surface);border:1px solid var(--stroke)}
-.counter .num{font-size:22px;font-weight:800;line-height:1}
-.counter .num small{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-top:3px;letter-spacing:.04em}
-.step{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font-size:22px;font-weight:700;
-  background:var(--surface2);border:1px solid var(--stroke);transition:transform .16s var(--ease)}
-.step:active{transform:scale(.9)}
-.hint{min-height:18px;font-size:12px;color:var(--warn);margin-top:8px}
-.plans{display:grid;gap:10px}
-.plan{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 16px;
-  border-radius:var(--r-md);background:var(--surface);border:1px solid var(--stroke);text-align:left;
-  transition:border-color .2s,background .2s,transform .16s var(--ease)}
-.plan:active{transform:scale(.985)}
-.plan.selected{background:linear-gradient(150deg,rgba(139,92,246,.3),rgba(168,85,247,.08));border-color:var(--purple2);
-  box-shadow:0 10px 28px rgba(124,58,237,.25)}
-.plan .name{font-size:15px;font-weight:700}
-.plan .per{font-size:12px;color:var(--muted);margin-top:3px}
-.plan .total{font-size:17px;font-weight:800;white-space:nowrap}
-.tag{position:absolute;top:-9px;right:14px;padding:3px 9px;border-radius:99px;font-size:10px;font-weight:800;
-  letter-spacing:.04em;background:linear-gradient(135deg,#7c3aed,#c084fc);color:#fff}
-.tag.gold{background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#2a1a00}
-.pays{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.pay{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:13px 8px;border-radius:var(--r-md);
-  background:var(--surface);border:1px solid var(--stroke);font-size:12px;font-weight:700;text-align:center;
-  transition:border-color .2s,background .2s,transform .16s var(--ease)}
-.pay:active{transform:scale(.96)}
-.pay input{position:absolute;opacity:0;pointer-events:none}
-.pay em{font-style:normal;font-size:20px;line-height:1}
-.pay.chosen{background:linear-gradient(150deg,rgba(139,92,246,.3),rgba(168,85,247,.08));border-color:var(--purple2)}
-.summary{margin:18px 0 14px;padding:14px 16px;border-radius:var(--r-md);background:rgba(8,7,15,.6);border:1px solid var(--stroke)}
-.summary div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:13px;color:var(--muted)}
-.summary b{color:var(--text);font-weight:700}
-.summary .fin{border-top:1px solid var(--stroke);margin-top:6px;padding-top:11px;font-size:14px}
-.summary .fin b{font-size:18px;font-weight:800}
+    .device-stepper { display:flex; align-items:center; justify-content:space-between; gap:15px; padding:12px 13px; border:1px solid var(--line); border-radius:16px; background:rgba(255,255,255,.025); }
+    .stepper-copy strong { display:block; font-size:12px; }
+    .stepper-copy span { display:block; margin-top:4px; color:var(--muted); font-size:10px; }
+    .stepper-controls { display:flex; align-items:center; gap:12px; }
+    .stepper-controls button { display:grid; place-items:center; width:37px; height:37px; border:1px solid rgba(192,132,252,.2); border-radius:12px; background:rgba(128,0,224,.14); font-size:22px; }
+    .stepper-value { min-width:26px; text-align:center; font-size:18px; font-weight:850; }
+    .plans { display:grid; gap:9px; }
+    .plan-option { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:15px; border:1px solid rgba(192,132,252,.14); border-radius:17px; background:rgba(255,255,255,.025); text-align:left; transition:all .18s ease; }
+    .plan-option.selected { border-color:rgba(192,132,252,.72); background:linear-gradient(115deg,rgba(128,0,224,.20),rgba(160,0,224,.07)); box-shadow:0 0 25px rgba(128,0,224,.09), inset 0 0 0 1px rgba(192,132,252,.1); }
+    .plan-left { display:flex; align-items:center; gap:11px; min-width:0; }
+    .plan-radio { width:18px; height:18px; flex:0 0 18px; border:1px solid #71677E; border-radius:50%; position:relative; }
+    .plan-option.selected .plan-radio { border-color:var(--lilac); }
+    .plan-option.selected .plan-radio::after { content:""; position:absolute; inset:4px; border-radius:50%; background:var(--lilac); box-shadow:0 0 8px var(--lilac); }
+    .plan-name { display:block; font-size:13px; font-weight:850; }
+    .plan-detail { display:block; margin-top:4px; color:var(--muted); font-size:10px; }
+    .plan-price { text-align:right; white-space:nowrap; }
+    .plan-price strong { display:block; font-size:16px; font-weight:850; }
+    .plan-price small { display:block; margin-top:3px; color:var(--muted); font-size:9px; }
+    .discount { display:inline-block; margin-top:5px; padding:4px 6px; border-radius:999px; color:#E8D3FB; background:rgba(128,0,224,.17); font-size:8px; font-weight:850; letter-spacing:.25px; }
 
-/* ============ ИНСТРУКЦИЯ ============ */
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:5px;border-radius:var(--r-md);
-  background:rgba(8,7,15,.6);border:1px solid var(--stroke);margin-bottom:16px}
-.tab{padding:10px 6px;border-radius:11px;font-size:12px;font-weight:700;color:var(--muted);
-  transition:background .2s,color .2s}
-.tab.active{color:#fff;background:linear-gradient(150deg,rgba(139,92,246,.45),rgba(168,85,247,.16))}
-.tabpanel{display:none;animation:fade .3s var(--ease)}
-.tabpanel.active{display:block}
-@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.steps{display:grid;gap:10px}
-.stepc{display:flex;gap:12px;padding:14px;border-radius:var(--r-md);background:var(--surface);border:1px solid var(--stroke)}
-.stepc .n{width:28px;height:28px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;
-  background:linear-gradient(135deg,#7c3aed,#c084fc);color:#fff}
-.stepc b{display:block;font-size:14px;font-weight:700;margin-bottom:2px}
-.stepc p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.45}
-.stepc .btn{margin-top:10px}
-.memo{margin-top:10px;border-radius:var(--r-sm);background:rgba(8,7,15,.6);border:1px solid var(--stroke);overflow:hidden}
-.memo button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;
-  font-size:12.5px;font-weight:700;color:var(--purple3);text-align:left}
-.memo .body{display:none;padding:0 13px 13px;font-size:12.5px;color:var(--muted);line-height:1.6}
-.memo.open .body{display:block}
-.memo.open button span{transform:rotate(90deg)}
-.memo button span{transition:transform .25s var(--ease)}
-.memo code{font-family:ui-monospace,Menlo,monospace;color:#e5defa;background:rgba(139,92,246,.16);padding:1px 5px;border-radius:5px}
-.chip{display:inline-block;padding:2px 7px;border-radius:6px;background:rgba(255,255,255,.08);color:#e5defa;font-weight:700}
+    .payment-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    .payment-option { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; min-height:78px; padding:9px 5px; border:1px solid rgba(192,132,252,.15); border-radius:15px; background:rgba(255,255,255,.025); color:#BDB3C8; font-size:10px; font-weight:800; }
+    .payment-option .payment-icon { font-size:20px; }
+    .payment-option.selected { color:white; border-color:rgba(192,132,252,.72); background:rgba(128,0,224,.17); box-shadow:inset 0 0 0 1px rgba(192,132,252,.10); }
+    .price-summary { margin:15px 0 11px; padding:15px; border:1px solid rgba(192,132,252,.14); border-radius:17px; background:rgba(0,0,0,.22); }
+    .summary-row { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:6px 0; color:var(--muted); font-size:11px; }
+    .summary-row strong { color:#F1E7FA; font-size:12px; }
+    .summary-total { margin-top:11px; padding-top:11px; border-top:1px solid rgba(192,132,252,.13); }
+    .summary-total strong { color:var(--lilac); font-size:22px; }
 
-/* ============ ПОДДЕРЖКА ============ */
-.doc{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;border-radius:var(--r-md);
-  background:var(--surface);border:1px solid var(--stroke);font-size:13.5px;font-weight:600;margin-top:10px;width:100%;text-align:left}
-.doc span:last-child{color:var(--muted)}
+    .platform-tabs { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin-bottom:13px; }
+    .platform-tab { min-height:43px; border:1px solid rgba(192,132,252,.13); border-radius:13px; background:rgba(255,255,255,.025); color:#A89CAF; font-size:10px; font-weight:850; }
+    .platform-tab.active { color:#F0E2FC; border-color:rgba(192,132,252,.55); background:rgba(128,0,224,.16); }
+    .instruction-panel { display:none; }
+    .instruction-panel.active { display:block; animation:panel-in .2s ease both; }
+    @keyframes panel-in { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
+    .instruction-step { display:grid; grid-template-columns:28px 1fr; gap:11px; padding:13px 0; border-bottom:1px solid rgba(192,132,252,.10); }
+    .instruction-step:last-child { border-bottom:0; }
+    .step-number { display:grid; place-items:center; width:27px; height:27px; border-radius:9px; color:#EAD7FB; background:rgba(128,0,224,.21); font-size:11px; font-weight:900; }
+    .instruction-step strong { display:block; font-size:12px; }
+    .instruction-step p { margin:5px 0 0; color:var(--muted); font-size:10px; line-height:1.55; }
+    .instruction-links { display:grid; gap:8px; margin-top:12px; }
+    .instruction-links a { min-height:45px; display:flex; align-items:center; justify-content:space-between; gap:9px; padding:11px 13px; border:1px solid rgba(192,132,252,.16); border-radius:13px; background:rgba(255,255,255,.03); text-decoration:none; font-size:11px; font-weight:800; }
+    details.region-accordion { margin:11px 0; padding:13px; border:1px solid rgba(192,132,252,.17); border-radius:14px; background:rgba(128,0,224,.07); }
+    details.region-accordion summary { color:#E7D5F9; font-size:11px; font-weight:800; cursor:pointer; }
+    details.region-accordion p { margin:10px 0 0; color:var(--muted); font-size:10px; line-height:1.65; }
+    .inline-copy { display:inline-flex; align-items:center; justify-content:center; min-height:36px; margin-top:9px; padding:8px 10px; border:1px solid rgba(192,132,252,.22); border-radius:10px; color:#EAD9F8; background:rgba(128,0,224,.13); font-size:10px; font-weight:800; }
 
-/* ============ ЮРИДИЧЕСКИЕ ТЕКСТЫ ============ */
-.doc-scroll{max-height:66vh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:6px}
-.doc-text h4{margin:18px 0 7px;font-size:14px;font-weight:800;letter-spacing:.01em;color:#fff}
-.doc-text h4:first-child{margin-top:2px}
-.doc-text p{margin:0 0 9px;font-size:12.5px;color:var(--muted);line-height:1.6}
-.doc-text b{color:#e5defa;font-weight:700}
-.doc-text a{color:var(--purple3);font-weight:600;word-break:break-all}
-.doc-note{margin-top:16px;padding:12px 14px;border-radius:var(--r-sm);background:rgba(139,92,246,.12);
-  border:1px solid rgba(168,85,247,.25);font-size:12px;color:#d8d2ee;line-height:1.55}
-.mailbtn{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:8px;margin-left:4px;
-  background:rgba(139,92,246,.16);border:1px solid rgba(168,85,247,.28);color:var(--purple3);font-size:11.5px;font-weight:700}
+    .support-card { padding:16px; border:1px solid rgba(192,132,252,.17); border-radius:17px; background:rgba(255,255,255,.025); }
+    .support-email { margin:9px 0 14px; color:#E9D7FA; font-size:17px; font-weight:850; overflow-wrap:anywhere; }
+    .support-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .support-actions button, .support-actions a { min-height:46px; padding:10px 8px; font-size:10px; }
 
-/* ============ QR ============ */
-#qrModal{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:20px;
-  background:rgba(4,3,9,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
-  opacity:0;pointer-events:none;transition:opacity .28s var(--ease)}
-#qrModal.show{opacity:1;pointer-events:auto}
-.qrcard{width:100%;max-width:330px;padding:22px;border-radius:var(--r-xl);text-align:center;
-  background:linear-gradient(180deg,#1a1433,#0c0a16);border:1px solid var(--stroke2);
-  box-shadow:0 30px 80px rgba(0,0,0,.7);transform:scale(.92);transition:transform .32s var(--ease)}
-#qrModal.show .qrcard{transform:scale(1)}
-.qrcard h2{margin:0 0 4px;font-size:19px;font-weight:800}
-.qrwrap{margin:14px auto;width:250px;height:250px;border-radius:20px;background:#fff;display:grid;place-items:center;overflow:hidden}
-.qrwrap canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
-.qrwrap p{margin:0;padding:16px;font-size:12px;color:#555;line-height:1.45}
-.qrcard .link{font-size:11px;color:var(--muted);word-break:break-all;margin-bottom:14px}
-.qrnote{margin:10px 0 14px;font-size:11px;color:var(--muted)}
+    .qr-area { display:grid; place-items:center; min-height:270px; margin:10px 0 14px; padding:18px; border-radius:18px; background:#fff; }
+    #qrCode { display:grid; place-items:center; min-width:220px; min-height:220px; }
+    #qrCode img, #qrCode canvas { max-width:100%; height:auto; }
+    .qr-empty { color:#21152C; font-size:12px; text-align:center; line-height:1.5; }
+    .legal-copy { color:#B8AEC2; font-size:11px; line-height:1.7; }
+    .legal-copy h3 { margin:16px 0 6px; color:#F2E8FA; font-size:12px; }
+    .legal-copy p { margin:7px 0; }
+    .legal-copy ol { padding-left:19px; }
+    .legal-copy li { margin:5px 0; }
+    .legal-warning { margin-top:14px; padding:11px 12px; border:1px solid rgba(255,191,105,.22); border-radius:12px; color:#D9BD98; background:rgba(255,191,105,.055); font-size:10px; line-height:1.55; }
 
-/* ============ ТОСТ ============ */
-.toast{position:fixed;left:50%;bottom:calc(var(--sab) + 96px);transform:translate(-50%,16px);z-index:150;
-  padding:12px 18px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;
-  background:rgba(26,20,48,.94);border:1px solid var(--stroke2);box-shadow:0 12px 34px rgba(0,0,0,.5);
-  opacity:0;pointer-events:none;transition:opacity .25s,transform .25s var(--ease)}
-.toast.show{opacity:1;transform:translate(-50%,0)}
-.foot{text-align:center;font-size:11px;color:#6d6785;margin:20px 0 4px}
-@media (max-width:360px){.big{font-size:34px}.pays{gap:6px}.pay{font-size:11px}}
-</style>
+    .toast { position:fixed; z-index:90; left:50%; bottom:calc(91px + var(--safe-bottom)); width:min(calc(100% - 32px), 460px); padding:14px 16px; border:1px solid rgba(192,132,252,.48); border-radius:17px; background:rgba(27,19,38,.96); color:#F5E9FF; box-shadow:0 16px 55px rgba(0,0,0,.48), 0 0 30px rgba(128,0,224,.18); font-size:12px; font-weight:700; line-height:1.45; text-align:center; opacity:0; visibility:hidden; transform:translate(-50%, 12px) scale(.98); transition:opacity .2s ease, transform .2s ease, visibility .2s ease; backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px); }
+    .toast.show { opacity:1; visibility:visible; transform:translate(-50%,0) scale(1); }
+
+    .splash { position:fixed; z-index:200; inset:0; display:grid; place-items:center; background:#07070B; animation:splash-auto-hide .5s ease forwards; }
+    .splash-inner { display:flex; flex-direction:column; align-items:center; gap:23px; }
+    .splash-logo { width:104px; height:104px; overflow:hidden; border-radius:50%; border:1px solid rgba(192,132,252,.75); box-shadow:0 0 26px rgba(128,0,224,.45),0 0 68px rgba(160,0,224,.22); }
+    .splash-progress { width:136px; height:3px; overflow:hidden; border-radius:99px; background:rgba(192,132,252,.17); }
+    .splash-progress::after { content:""; display:block; width:40%; height:100%; border-radius:inherit; background:linear-gradient(90deg,var(--purple),var(--lilac)); box-shadow:0 0 14px var(--lilac); animation:splash-load .5s ease-out forwards; }
+    @keyframes splash-load { from { width:0%; } to { width:100%; } }
+    @keyframes splash-auto-hide { 0%, 78% { opacity:1; visibility:visible; } 100% { opacity:0; visibility:hidden; pointer-events:none; } }
+    .splash.done { opacity:0; visibility:hidden; pointer-events:none; }
+
+    @media (min-width:560px) {
+      body { padding-bottom:120px; }
+      .hero { min-height:350px; padding:25px; }
+      .hero-actions { grid-template-columns:1fr 1fr; }
+      .sheet { border-radius:28px 28px 0 0; }
+    }
+    @media (max-width:370px) {
+      .app-shell { width:calc(100% - 26px); }
+      .brand-tagline { letter-spacing:1.1px; font-size:8px; }
+      .top-pill { padding:8px 9px; font-size:9px; }
+      .hero { padding:18px; }
+      .hero-title { font-size:29px; }
+      .feature-grid { gap:7px; }
+      .feature-tile { padding:11px; }
+      .sheet { padding-left:15px; padding-right:15px; }
+      .nav-btn { font-size:8px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+    }
+  </style>
 </head>
 <body>
-
-<div class="glow"><i></i><i></i><i></i></div>
-
-<!-- ============ SPLASH ============ -->
-<div id="splash">
-  <div class="sp-logo">
-    <img src="logo.png" alt="" onerror="this.remove()">
-    <div class="sp-mark">Ц</div>
-  </div>
-  <div class="sp-name">Цыган VPN</div>
-  <div class="sp-sub">Защищённое соединение</div>
-  <div class="sp-bar"><b></b></div>
-</div>
-
-<div id="app">
-
-  <div class="topbar">
-    <div class="brand">
-      <div class="logo">
-        <img src="logo.png" alt="" onerror="this.remove()">
-        <span>Ц</span>
-      </div>
-      <div>
-        <b>ЦЫГАН VPN</b>
-        <small>Защищённое соединение</small>
-      </div>
+  <div class="splash" id="splash" aria-label="Цыган VPN">
+    <div class="splash-inner">
+      <div class="splash-logo"><img src="logo.png" alt="Цыган VPN"></div>
+      <div class="splash-progress" aria-hidden="true"></div>
     </div>
-    <div class="pill" id="homeStatus"><i></i><span>Не активна</span></div>
   </div>
+  <script>
+    // Вторая страховка Splash: CSS сам скрывает заставку, таймер гарантирует снятие класса.
+    window.setTimeout(function () {
+      var splash = document.getElementById('splash');
+      if (splash) splash.classList.add('done');
+    }, 500);
+  </script>
 
-  <!-- ============ ГЛАВНЫЙ ЭКРАН ============ -->
-  <section class="page active" id="home">
+  <div class="app-shell" id="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-logo"><img src="logo.png" alt="Логотип Цыган VPN"></span>
+        <span>
+          <span class="brand-name">ЦЫГАН VPN</span>
+          <span class="brand-tagline">Свобода без границ</span>
+        </span>
+      </div>
+      <span class="top-pill">ТВОЙ ТАБОР · ONLINE</span>
+    </header>
 
-    <div class="card hero">
-      <div id="subActive" style="display:none">
-        <div class="badge"><i></i>Активна</div>
-        <div class="big"><span id="daysLeft">0</span><small>дней осталось</small></div>
-        <div class="subline">
-          <span>До <b id="subEnd">—</b></span>
-          <span>•</span>
-          <span class="clock" id="countdown">00д 00:00:00</span>
+    <main id="homeScreen">
+      <div class="eyebrow">Личный кабинет</div>
+      <h1 class="page-title">Мой VPN</h1>
+      <p class="page-subtitle">Свободный интернет без границ и тормозов.</p>
+
+      <section class="hero" aria-labelledby="heroTitle">
+        <div class="hero-top">
+          <span class="hero-brandline">ЦЫГАН VPN / PREMIUM</span>
+          <span class="state-chip" id="homeStatus">НЕ АКТИВНА</span>
         </div>
-        <div class="stack">
-          <button class="btn primary" id="extendBtn">＋ Продлить</button>
+        <div class="hero-copy">
+          <h2 class="hero-title" id="heroTitle">Твой интернет — твои правила.</h2>
+          <p class="hero-description" id="heroDescription">Твой личный табор быстрых серверов. Залетай на свободную сторону сети.</p>
         </div>
-      </div>
-
-      <div id="subInactive">
-        <div class="badge off"><i></i>Не активна</div>
-        <h2 style="margin-top:14px">Доступ не активирован</h2>
-        <p class="muted">Безлимитные серверы и высокая скорость в приложении Happ.</p>
-        <div class="stack">
-          <button class="btn primary" id="trialButton">🎁 Попробовать 3 дня бесплатно</button>
-          <button class="btn ghost" id="buyFromHome">Выбрать тариф →</button>
+        <div class="hero-expiry">
+          <div class="hero-date-label" id="expiryLabel">СТАТУС ДОСТУПА</div>
+          <div class="hero-date" id="expiryDate">Пока не активен</div>
+          <div class="hero-meta" id="daysLeft">Выбери свой первый маршрут в сеть.</div>
         </div>
+        <div class="hero-actions">
+          <button class="primary-btn" id="heroPrimary">🎁 Забрать 3 дня бесплатно</button>
+          <button class="secondary-btn" id="heroSecondary">Выбрать тариф <span aria-hidden="true">↗</span></button>
+        </div>
+      </section>
+
+      <div class="feature-grid" aria-label="Преимущества">
+        <button class="feature-tile" type="button" data-feature="speed">
+          <div class="feature-icon">⚡</div>
+          <div class="feature-title">Скорость и трафик</div>
+          <div class="feature-desc">Безлимит · подробнее</div>
+        </button>
+        <button class="feature-tile" type="button" data-feature="locations">
+          <div class="feature-icon">🌍</div>
+          <div class="feature-title">Германия + Нидерланды</div>
+          <div class="feature-desc">Авто ⚡ · быстрый маршрут</div>
+        </button>
       </div>
 
-      <div class="rows">
-        <div class="row"><span>⚡ Скорость и трафик</span><b>Безлимит</b></div>
-        <div class="row"><span>🌍 Локации • Германия + Нидерланды</span><b>Авто ⚡</b></div>
+      <section class="glass-card key-card">
+        <div class="card-heading">
+          <h2 class="card-title">🔑 Ключ — один для всех устройств</h2>
+          <span class="eyebrow" style="font-size:8px;letter-spacing:1px">ACCESS</span>
+        </div>
+        <div class="key-box" id="vpnKey">Ключ появится здесь после активации подписки.</div>
+        <div class="key-actions">
+          <button class="secondary-btn" id="qrButton" disabled>▦ QR-код</button>
+          <button class="primary-btn" id="copyKeyButton" disabled>📋 Скопировать</button>
+        </div>
+        <p class="mini-caption">Одна ссылка подписки для Happ на iPhone, Android, Mac и Windows.</p>
+      </section>
+
+      <section class="glass-card referral-card">
+        <div class="card-heading">
+          <h2 class="card-title">🎁 Приведи своих</h2>
+          <span class="eyebrow" style="font-size:8px;letter-spacing:1px">BONUS</span>
+        </div>
+        <p class="referral-lead">10 друзей по твоей ссылке = +1 месяц доступа бесплатно. Чем больше своих — тем дольше на связи.</p>
+        <div class="ref-progress-head"><span>Твой прогресс</span><strong id="inviteProgressText">0 / 10 друзей</strong></div>
+        <div class="progress-track"><div class="progress-fill" id="inviteProgress"></div></div>
+        <div class="ref-link" id="refLink">Открой Mini App через Telegram, чтобы получить персональную ссылку.</div>
+        <div class="ref-actions">
+          <button class="secondary-btn" id="copyRefButton">📋 Копировать</button>
+          <button class="primary-btn" id="shareRefButton">Поделиться ↗</button>
+        </div>
+        <p class="mini-caption" id="inviteHint">Начисления и актуальный счёт приглашений проверяются ботом.</p>
+      </section>
+
+      <footer>
+        <div class="legal-links">
+          <button class="legal-link" data-legal="offer">Публичная оферта</button>
+          <button class="legal-link" data-legal="privacy">Политика конфиденциальности</button>
+        </div>
+        <p class="footer-note">Цыган VPN · Летает быстрее, чем уводят коня.</p>
+      </footer>
+    </main>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Основная навигация">
+    <button class="nav-btn active" data-nav="home"><span class="nav-icon">⌂</span><span>Мой VPN</span></button>
+    <button class="nav-btn" data-nav="tariffs"><span class="nav-icon">✦</span><span>Тарифы</span></button>
+    <button class="nav-btn" data-nav="instruction"><span class="nav-icon">⌘</span><span>Инструкция</span></button>
+    <button class="nav-btn" data-nav="support"><span class="nav-icon">✉</span><span>Поддержка</span></button>
+  </nav>
+
+  <div class="overlay" id="sheetOverlay" aria-hidden="true">
+    <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <div class="sheet-grabber"></div>
+      <div class="sheet-head">
+        <div>
+          <h2 class="sheet-title" id="sheetTitle">Тарифы</h2>
+          <p class="sheet-subtitle" id="sheetSubtitle">Выбери срок, устройства и удобный способ оплаты.</p>
+        </div>
+        <button class="close-btn" id="closeSheet" aria-label="Закрыть">×</button>
       </div>
-    </div>
 
-    <div class="card">
-      <h3>🔑 Ключ — один для всех устройств</h3>
-      <p class="muted">Добавьте ссылку подписки в Happ — все устройства подключатся автоматически.</p>
-      <div class="keybox empty" id="keyBox">
-        <code id="vpnKey">Ключ появится после подтверждения подписки</code>
-      </div>
-      <div class="two">
-        <button class="btn ghost sm" id="qrBtn">📱 QR-код</button>
-        <button class="btn primary sm" id="copyKey">📋 Скопировать</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <h3>🎁 Приглашайте друзей</h3>
-      <p class="muted">10 приглашённых друзей = 1 месяц VPN бесплатно.</p>
-      <div class="bar"><b id="refBar"></b></div>
-      <div class="barline"><span>Прогресс</span><b id="refCount">0 из 10</b></div>
-      <div class="keybox" style="margin-top:14px">
-        <code id="refLink">Откройте приложение через Telegram</code>
-      </div>
-      <div class="two">
-        <button class="btn ghost sm" id="copyRef">📋 Скопировать</button>
-        <button class="btn primary sm" id="shareRef">Поделиться ссылкой</button>
-      </div>
-      <p class="muted" id="inviteHint" style="margin-top:12px"></p>
-    </div>
-
-    <div class="foot">Цыган VPN · Твоя свобода в сети</div>
-  </section>
-</div>
-
-<!-- ============ НАВИГАЦИЯ ============ -->
-<nav class="nav">
-  <button data-page="home" class="active">
-    <svg viewBox="0 0 24 24"><path d="M12 2.5l8 3v6.2c0 4.9-3.3 9-8 10.8-4.7-1.8-8-5.9-8-10.8V5.5z"/><path d="M9 12l2.2 2.2L15.4 10"/></svg>
-    Мой VPN
-  </button>
-  <button data-page="tariffs">
-    <svg viewBox="0 0 24 24"><path d="M6.5 3.5h11l4 5.5-9.5 11.5L2.5 9z"/><path d="M2.5 9h19M9 9l3-5.5L15 9l-3 11.5z"/></svg>
-    Тарифы
-  </button>
-  <button data-page="instruction">
-    <svg viewBox="0 0 24 24"><path d="M4.5 4.5h6a3 3 0 013 3v12a2.4 2.4 0 00-2.2-1.5H4.5z"/><path d="M19.5 4.5h-6a3 3 0 00-3 3v12a2.4 2.4 0 012.2-1.5h6.8z"/></svg>
-    Инструкция
-  </button>
-  <button data-page="support">
-    <svg viewBox="0 0 24 24"><path d="M4 5h16v11.5H9.5L4.5 20.5z"/><path d="M8.5 9.5h7M8.5 12.5h4.5"/></svg>
-    Поддержка
-  </button>
-</nav>
-
-<div id="backdrop"></div>
-
-<!-- ============ ШТОРКА: ТАРИФЫ ============ -->
-<div class="sheet" id="tariffs" role="dialog" aria-label="Тарифы">
-  <div class="grab"></div>
-  <div class="sheet-head">
-    <h2>Тарифы</h2>
-    <button class="x" data-close aria-label="Закрыть">✕</button>
-  </div>
-
-  <div class="benefits">
-    <div><i>✓</i>Безлимитные серверы</div>
-    <div><i>✓</i>Безлимитный LTE-трафик</div>
-    <div><i>✓</i>Высокая скорость в Happ</div>
-  </div>
-
-  <div class="label">Количество устройств</div>
-  <div class="counter">
-    <button class="step" id="minus" aria-label="Уменьшить">−</button>
-    <div class="num"><span id="deviceCount">3</span><small>устройства</small></div>
-    <button class="step" id="plus" aria-label="Увеличить">＋</button>
-  </div>
-  <div class="hint" id="deviceHint"></div>
-  <p class="muted" style="margin-top:6px">Базовый тариф — 3 устройства. Каждое дополнительное: +50 ₽/мес.</p>
-
-  <div class="label">Выберите срок</div>
-  <div class="plans" id="plans">
-    <button class="plan selected" data-months="1">
-      <div><div class="name">1 месяц</div><div class="per" data-monthly>249 ₽/мес</div></div>
-      <div class="total" data-price>249 ₽</div>
-    </button>
-    <button class="plan" data-months="3">
-      <span class="tag gold">−12% 🔥</span>
-      <div><div class="name">3 месяца</div><div class="per" data-monthly>219 ₽/мес</div></div>
-      <div class="total" data-price>657 ₽</div>
-    </button>
-    <button class="plan" data-months="6">
-      <span class="tag">−24%</span>
-      <div><div class="name">6 месяцев</div><div class="per" data-monthly>189 ₽/мес</div></div>
-      <div class="total" data-price>1 134 ₽</div>
-    </button>
-    <button class="plan" data-months="12">
-      <span class="tag">−36%</span>
-      <div><div class="name">12 месяцев</div><div class="per" data-monthly>159 ₽/мес</div></div>
-      <div class="total" data-price>1 908 ₽</div>
-    </button>
-  </div>
-
-  <div class="label">Способ оплаты · CactusPay</div>
-  <div class="pays" id="payments">
-    <label class="pay chosen"><input type="radio" name="payment" value="sbp" checked><em>🏦</em>СБП</label>
-    <label class="pay"><input type="radio" name="payment" value="card"><em>💳</em>Карта РФ</label>
-    <label class="pay"><input type="radio" name="payment" value="usdt"><em>₮</em>USDT</label>
-  </div>
-
-  <div class="summary">
-    <div><span>Выбранный тариф</span><b id="summaryPlan">1 месяц</b></div>
-    <div><span>Устройств</span><b id="summaryDevices">3</b></div>
-    <div class="fin"><span>К оплате</span><b id="summaryPrice">249 ₽</b></div>
-  </div>
-
-  <button class="btn primary" id="payButton">Оплатить: 3 устр. — 249 ₽ →</button>
-  <p class="muted" style="text-align:center;margin-top:10px">Оплата выбранного тарифа через CactusPay.</p>
-</div>
-
-<!-- ============ ШТОРКА: ИНСТРУКЦИЯ ============ -->
-<div class="sheet" id="instruction" role="dialog" aria-label="Как подключиться">
-  <div class="grab"></div>
-  <div class="sheet-head">
-    <h2>Как подключиться</h2>
-    <button class="x" data-close aria-label="Закрыть">✕</button>
-  </div>
-
-  <div class="tabs">
-    <button class="tab active" data-tab="ios">🍎 iOS/Mac</button>
-    <button class="tab" data-tab="android">🤖 Android</button>
-    <button class="tab" data-tab="windows">🪟 Windows</button>
-  </div>
-
-  <div class="tabpanel active" data-panel="ios">
-    <div class="steps">
-      <div class="stepc">
-        <div class="n">1</div>
-        <div style="flex:1">
-          <b>Смените регион App Store</b>
-          <p>Приложение Happ доступно не во всех странах.</p>
-          <div class="memo" id="regionMemo">
-            <button type="button" id="regionToggle" aria-expanded="false">
-              Как сменить регион за 2 мин <span>→</span>
-            </button>
-            <div class="body">
-              App Store → профиль → <span class="chip">Страна/регион</span> → выбрать <span class="chip">Казахстан</span> →
-              способ оплаты <span class="chip">Нет</span> → индекс <code>050000</code>.
-            </div>
+      <div class="sheet-panel" id="panelTariffs">
+        <div class="sheet-section-title">Сколько устройств подключить?</div>
+        <div class="device-stepper">
+          <div class="stepper-copy"><strong>Устройства</strong><span>3 включены · +50 ₽/мес за каждое</span></div>
+          <div class="stepper-controls">
+            <button type="button" id="minusDevices" aria-label="Уменьшить количество">−</button>
+            <span class="stepper-value" id="deviceCount">3</span>
+            <button type="button" id="plusDevices" aria-label="Увеличить количество">+</button>
           </div>
         </div>
+        <div class="sheet-section-title">Выбери срок доступа</div>
+        <div class="plans" id="plans">
+          <button class="plan-option selected" type="button" data-months="1">
+            <span class="plan-left"><span class="plan-radio"></span><span><span class="plan-name">1 месяц</span><span class="plan-detail">Старт без обязательств</span></span></span>
+            <span class="plan-price"><strong data-price>249 ₽</strong><small>249 ₽/мес</small></span>
+          </button>
+          <button class="plan-option" type="button" data-months="3">
+            <span class="plan-left"><span class="plan-radio"></span><span><span class="plan-name">3 месяца</span><span class="plan-detail">Комфортный запас времени</span><span class="discount">−12%</span></span></span>
+            <span class="plan-price"><strong data-price>657 ₽</strong><small data-monthly>219 ₽/мес</small></span>
+          </button>
+          <button class="plan-option" type="button" data-months="6">
+            <span class="plan-left"><span class="plan-radio"></span><span><span class="plan-name">6 месяцев</span><span class="plan-detail">Больше свободы, меньше цена</span><span class="discount">−24%</span></span></span>
+            <span class="plan-price"><strong data-price>1 134 ₽</strong><small data-monthly>189 ₽/мес</small></span>
+          </button>
+          <button class="plan-option" type="button" data-months="12">
+            <span class="plan-left"><span class="plan-radio"></span><span><span class="plan-name">12 месяцев</span><span class="plan-detail">Максимальная выгода</span><span class="discount">−36%</span></span></span>
+            <span class="plan-price"><strong data-price>1 908 ₽</strong><small data-monthly>159 ₽/мес</small></span>
+          </button>
+        </div>
+        <div class="sheet-section-title">Оплата через CactusPay</div>
+        <div class="payment-grid" id="paymentOptions">
+          <button class="payment-option selected" type="button" data-method="sbp"><span class="payment-icon">🏦</span><span>СБП</span></button>
+          <button class="payment-option" type="button" data-method="card"><span class="payment-icon">💳</span><span>Карта РФ</span></button>
+          <button class="payment-option" type="button" data-method="usdt"><span class="payment-icon">₮</span><span>USDT</span></button>
+        </div>
+        <div class="price-summary">
+          <div class="summary-row"><span>Тариф</span><strong id="summaryPlan">1 месяц</strong></div>
+          <div class="summary-row"><span>Устройства</span><strong id="summaryDevices">3</strong></div>
+          <div class="summary-row summary-total"><span>К оплате</span><strong id="summaryPrice">249 ₽</strong></div>
+        </div>
+        <button class="primary-btn" id="payButton">Оплатить: 3 устр. — 249 ₽ →</button>
+        <p class="mini-caption">После нажатия запрос будет передан боту. Ссылка на оплату и подписку появится в чате.</p>
       </div>
-      <div class="stepc">
-        <div class="n">2</div>
-        <div style="flex:1">
-          <b>Установите Happ</b>
-          <p>Бесплатное приложение из App Store.</p>
-          <button class="btn primary sm" data-link="apple">Установить Happ</button>
+
+      <div class="sheet-panel" id="panelInstruction" hidden>
+        <div class="platform-tabs" role="tablist" aria-label="Выбрать устройство">
+          <button class="platform-tab active" type="button" data-platform="ios">🍎 iOS / Mac</button>
+          <button class="platform-tab" type="button" data-platform="android">🤖 Android</button>
+          <button class="platform-tab" type="button" data-platform="windows">🪟 Windows</button>
+        </div>
+        <div class="instruction-panel active" id="instruction-ios">
+          <div class="instruction-step"><span class="step-number">1</span><div><strong>Установи Happ</strong><p>Открой App Store и установи Happ — Proxy Utility. Приложение работает на iPhone, iPad и Mac.</p></div></div>
+          <details class="region-accordion"><summary>🌐 Как сменить регион App Store за 2 минуты →</summary><p>App Store → профиль → Страна/регион → Казахстан → подтвердить условия → способ оплаты «Нет» → индекс 050000. Указывай только достоверные данные, которые принимает Apple для выбранного региона. После смены региона найди Happ в App Store.</p></details>
+          <div class="instruction-links"><a href="https://apps.apple.com/us/app/happ-proxy-utility/id6504287215" target="_blank" rel="noopener noreferrer"><span>Установить Happ (App Store)</span><span>↗</span></a></div>
+          <div class="instruction-step"><span class="step-number">2</span><div><strong>Скопируй свой ключ</strong><p>Вернись на главный экран Цыган VPN и нажми «Скопировать» в карточке ключа.</p><button class="inline-copy" type="button" id="copyKeyFromGuide">📋 Скопировать ключ</button></div></div>
+          <div class="instruction-step"><span class="step-number">3</span><div><strong>Добавь подписку в Happ</strong><p>Happ → «+» → «Вставить из буфера» → «Автоматический ⚡». Разреши добавление VPN-конфигурации.</p></div></div>
+          <div class="instruction-step"><span class="step-number">4</span><div><strong>Подключись</strong><p>Выбери добавленный профиль и включи соединение. Готово — твой табор уже в сети.</p></div></div>
+        </div>
+        <div class="instruction-panel" id="instruction-android">
+          <div class="instruction-step"><span class="step-number">1</span><div><strong>Установи Happ</strong><p>Скачай приложение из Google Play или APK из официального GitHub разработчика.</p></div></div>
+          <div class="instruction-step"><span class="step-number">2</span><div><strong>Скопируй ключ</strong><p>Нажми «Скопировать» в блоке ключа на главном экране Mini App.</p><button class="inline-copy" type="button" id="copyKeyAndroid">📋 Скопировать ключ</button></div></div>
+          <div class="instruction-step"><span class="step-number">3</span><div><strong>Импортируй подписку</strong><p>В Happ нажми «+» и выбери добавление из буфера обмена или вставку URL подписки.</p></div></div>
+          <div class="instruction-step"><span class="step-number">4</span><div><strong>Включи подключение</strong><p>Выбери профиль, подтверди системный запрос и подключайся.</p></div></div>
+          <div class="instruction-links">
+            <a href="https://play.google.com/store/apps/details?id=com.happproxy" target="_blank" rel="noopener noreferrer"><span>Установить из Google Play</span><span>↗</span></a>
+            <a href="https://github.com/Happ-proxy/happ-android/releases/latest/download/Happ.apk" target="_blank" rel="noopener noreferrer"><span>Скачать APK (GitHub)</span><span>↗</span></a>
+          </div>
+        </div>
+        <div class="instruction-panel" id="instruction-windows">
+          <div class="instruction-step"><span class="step-number">1</span><div><strong>Установи Happ для Windows</strong><p>Скачай установщик для Windows x64 из официального репозитория разработчика.</p></div></div>
+          <div class="instruction-step"><span class="step-number">2</span><div><strong>Скопируй ссылку подписки</strong><p>Используй кнопку копирования ключа на главном экране Цыган VPN.</p><button class="inline-copy" type="button" id="copyKeyWindows">📋 Скопировать ключ</button></div></div>
+          <div class="instruction-step"><span class="step-number">3</span><div><strong>Добавь конфигурацию</strong><p>Открой Happ, нажми «+» и вставь ссылку подписки из буфера обмена.</p></div></div>
+          <div class="instruction-step"><span class="step-number">4</span><div><strong>Подключись</strong><p>Выбери созданную конфигурацию и запусти соединение.</p></div></div>
+          <div class="instruction-links"><a href="https://github.com/Happ-proxy/happ-desktop/releases/latest/download/setup-Happ.x64.exe" target="_blank" rel="noopener noreferrer"><span>Скачать Happ .exe (GitHub)</span><span>↗</span></a></div>
         </div>
       </div>
-      <div class="stepc">
-        <div class="n">3</div>
-        <div style="flex:1">
-          <b>Скопируйте ключ в 1 клик</b>
-          <p>Один ключ работает сразу на всех ваших устройствах.</p>
-          <button class="btn ghost sm" data-copy="key">📋 Скопировать ключ</button>
+
+      <div class="sheet-panel" id="panelSupport" hidden>
+        <div class="support-card">
+          <div class="eyebrow">На связи</div>
+          <div class="card-title" style="margin-top:7px">Нужна помощь с подключением?</div>
+          <p class="card-note">Напиши нам — подскажем по подписке, оплате и настройке Happ.</p>
+          <div class="support-email" id="supportEmail">tsyganvpn.help@bk.ru</div>
+          <div class="support-actions">
+            <button class="secondary-btn" type="button" id="copySupportEmail">📋 Скопировать почту</button>
+            <a class="primary-btn" href="mailto:tsyganvpn.help@bk.ru?subject=%D0%9F%D0%BE%D0%B4%D0%B4%D0%B5%D1%80%D0%B6%D0%BA%D0%B0%20%D0%A6%D1%8B%D0%B3%D0%B0%D0%BD%20VPN">✉️ Написать письмо</a>
+          </div>
+        </div>
+        <div class="support-card" style="margin-top:10px">
+          <div class="card-title">Telegram-поддержка</div>
+          <p class="card-note" style="margin:7px 0 12px">Связаться с командой проекта через Telegram.</p>
+          <a class="secondary-btn" href="https://t.me/tsygan_support_bot" target="_blank" rel="noopener noreferrer">Открыть @tsygan_support_bot ↗</a>
         </div>
       </div>
-      <div class="stepc">
-        <div class="n">4</div>
-        <div style="flex:1">
-          <b>Добавьте подписку</b>
-          <p>Happ → <span class="chip">＋</span> → <span class="chip">Вставить из буфера</span> → выберите профиль <span class="chip">Автоматический ⚡</span>.</p>
-          <button class="btn ghost sm" id="openHapp">Открыть Happ</button>
+
+      <div class="sheet-panel" id="panelQr" hidden>
+        <div class="eyebrow">Локальная генерация</div>
+        <p class="card-note" style="margin:6px 0 12px">QR создаётся прямо в браузере на твоём устройстве. Ссылка не отправляется QR-сервисам.</p>
+        <div class="qr-area"><div id="qrCode"><div class="qr-empty">QR-код появится после активации подписки.</div></div></div>
+        <button class="secondary-btn" type="button" id="copyQrKey">📋 Скопировать ссылку подписки</button>
+      </div>
+
+      <div class="sheet-panel" id="panelOffer" hidden>
+        <div class="legal-copy">
+          <h3>1. Общие положения</h3>
+          <p>Настоящий текст является информационными условиями предоставления доступа к сервису «Цыган VPN» (далее — Сервис). Используя Mini App, оформляя заявку или оплачивая тариф, пользователь подтверждает, что ознакомился с условиями и принимает их в применимой части.</p>
+          <h3>2. Предмет и порядок предоставления доступа</h3>
+          <p>Сервис предоставляет пользователю доступ к конфигурации подключения к удалённой сетевой инфраструктуре на выбранный срок и в пределах выбранного количества устройств. Для подключения может использоваться стороннее клиентское приложение Happ или совместимое программное обеспечение. Стороннее приложение не является частью Сервиса и устанавливается пользователем самостоятельно.</p>
+          <p>Доступ предоставляется после подтверждения заявки и/или оплаты со стороны платёжного и серверного контура Сервиса. Ссылка подписки или инструкция направляется через Telegram-бот @tsygan_vpn_bot либо иным способом, указанным в интерфейсе.</p>
+          <h3>3. Тарифы и оплата</h3>
+          <p>Стоимость и срок доступа отображаются в Mini App до отправки заявки. Базовый тариф включает до 3 устройств. Подключение каждого дополнительного устройства оплачивается отдельно по цене, указанной в интерфейсе. Доступные способы оплаты отображаются в разделе тарифов; проведение платежа может обрабатываться внешним платёжным провайдером.</p>
+          <p>Заявка на оплату сама по себе не означает успешного платежа. Доступ активируется после получения Сервисом подтверждения. Автоматическое продление не считается включённым, если это прямо не указано в подтверждении заказа или отдельном соглашении.</p>
+          <h3>4. Права и обязанности пользователя</h3>
+          <ol><li>Пользователь обязуется соблюдать законодательство, применимое к его местонахождению и способу использования Сервиса.</li><li>Запрещается использовать доступ для атак, распространения вредоносного ПО, нарушения прав третьих лиц и иной противоправной деятельности.</li><li>Пользователь отвечает за сохранность своей ссылки подписки и не должен публиковать её в открытом доступе.</li><li>Пользователь самостоятельно обеспечивает совместимое устройство, интернет-соединение и корректную настройку стороннего клиента.</li></ol>
+          <h3>5. Ограничения и доступность</h3>
+          <p>Скорость и доступность соединения зависят в том числе от сети пользователя, маршрутизации, состояния оборудования и ограничений сторонних операторов. Сервис принимает разумные меры для поддержания работы инфраструктуры, но не гарантирует абсолютную бесперебойность или одинаковую скорость во всех сетях и регионах.</p>
+          <h3>6. Возвраты и обращения</h3>
+          <p>По вопросам неуспешной оплаты, неполучения доступа, ошибочного списания или прекращения работы услуги пользователь может обратиться по адресу tsyganvpn.help@bk.ru. Для рассмотрения обращения следует указать дату и способ платежа, сумму и Telegram-аккаунт, с которого оформлялась заявка. Возврат и иные требования рассматриваются с учётом применимого законодательства и фактического статуса оказания услуги.</p>
+          <h3>7. Связь с исполнителем</h3>
+          <p>По вопросам работы Сервиса: tsyganvpn.help@bk.ru; Telegram: @tsygan_support_bot. Актуальная информация о тарифах и порядке подключения публикуется в Mini App и Telegram-боте.</p>
+          <div class="legal-warning">Перед публичным запуском оферту необходимо дополнить полными реквизитами фактического исполнителя (ФИО/наименование, статус, адрес и иные обязательные сведения) и проверить её у юриста с учётом юрисдикции продаж. Эти данные не были в исходном файле, поэтому они не выдуманы.</div>
         </div>
       </div>
-    </div>
+
+      <div class="sheet-panel" id="panelPrivacy" hidden>
+        <div class="legal-copy">
+          <h3>1. Общие положения</h3>
+          <p>Эта политика описывает обработку данных при использовании Mini App и связанных каналов сервиса «Цыган VPN». По вопросам персональных данных можно написать на tsyganvpn.help@bk.ru.</p>
+          <h3>2. Какие данные могут обрабатываться</h3>
+          <ol><li>Данные Telegram, доступные Mini App с разрешения платформы: идентификатор пользователя, имя, фамилия, username и фотография профиля (если Telegram передаёт их приложению).</li><li>Технические данные подписки: дата окончания, количество устройств, статус доступа и ссылка подписки.</li><li>Реферальные данные: код пригласившего пользователя и ссылка приглашения.</li><li>Данные обращения в поддержку, если пользователь самостоятельно направляет письмо или сообщение.</li></ol>
+          <h3>3. Цели обработки</h3>
+          <p>Данные используются для идентификации заявки в Telegram, выдачи и продления доступа, отображения статуса подписки, обработки реферальных приглашений, ответа на обращения и обеспечения работы Сервиса.</p>
+          <h3>4. Хранение и передача</h3>
+          <p>Некоторые сведения о подписке сохраняются локально в браузере пользователя (localStorage). Данные, необходимые для выдачи доступа и обработки оплаты, могут обрабатываться серверной инфраструктурой Сервиса, Telegram и выбранным платёжным провайдером в объёме, необходимом для соответствующей операции. Mini App не передаёт VPN-ключ сторонним QR-генераторам: QR-код формируется локально в браузере.</p>
+          <h3>5. Срок хранения и безопасность</h3>
+          <p>Данные хранятся столько, сколько требуется для работы подписки, выполнения обязательств, рассмотрения обращений и соблюдения применимых требований. Принимаются разумные технические и организационные меры для защиты данных, однако передача информации через интернет не может быть гарантирована как абсолютно безопасная.</p>
+          <h3>6. Права пользователя</h3>
+          <p>Пользователь может обратиться по адресу tsyganvpn.help@bk.ru с запросом о доступе, уточнении или удалении данных в пределах, допускаемых применимым законодательством. Удаление локальных данных Mini App возможно также через настройки браузера или Telegram, однако это может привести к сбросу сохранённого состояния интерфейса.</p>
+          <h3>7. Изменения политики</h3>
+          <p>Актуальная редакция размещается в Mini App. Продолжение использования Сервиса после публикации изменений означает ознакомление с обновлённым текстом в пределах, допускаемых законодательством.</p>
+          <div class="legal-warning">Это проект текста политики. Перед использованием необходимо сверить его с фактическим устройством серверной обработки, платёжной интеграцией, местом регистрации исполнителя и применимыми требованиями к персональным данным.</div>
+        </div>
+      </div>
+    </section>
   </div>
 
-  <div class="tabpanel" data-panel="android">
-    <div class="steps">
-      <div class="stepc">
-        <div class="n">1</div>
-        <div style="flex:1">
-          <b>Установите Happ</b>
-          <p>Через Google Play или APK-файлом.</p>
-          <button class="btn primary sm" data-link="gp">Google Play</button>
-          <button class="btn ghost sm" data-link="apk" style="margin-top:8px">Скачать APK</button>
-        </div>
-      </div>
-      <div class="stepc">
-        <div class="n">2</div>
-        <div style="flex:1">
-          <b>Скопируйте ключ в 1 клик</b>
-          <p>Один ключ работает сразу на всех ваших устройствах.</p>
-          <button class="btn ghost sm" data-copy="key">📋 Скопировать ключ</button>
-        </div>
-      </div>
-      <div class="stepc">
-        <div class="n">3</div>
-        <div style="flex:1">
-          <b>Добавьте подписку</b>
-          <p>Happ → <span class="chip">＋</span> → <span class="chip">Вставить из буфера</span> → выберите профиль <span class="chip">Автоматический ⚡</span>.</p>
-          <button class="btn ghost sm" id="openHapp2">Открыть Happ</button>
-        </div>
-      </div>
-      <div class="stepc">
-        <div class="n">4</div>
-        <div style="flex:1">
-          <b>Подключитесь</b>
-          <p>Нажмите кнопку подключения — трафик пойдёт через защищённый туннель.</p>
-        </div>
-      </div>
-    </div>
-  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <div class="tabpanel" data-panel="windows">
-    <div class="steps">
-      <div class="stepc">
-        <div class="n">1</div>
-        <div style="flex:1">
-          <b>Скачайте Happ для Windows</b>
-          <p>Официальный установщик с GitHub.</p>
-          <button class="btn primary sm" data-link="exe">Скачать .exe</button>
-        </div>
-      </div>
-      <div class="stepc">
-        <div class="n">2</div>
-        <div style="flex:1">
-          <b>Скопируйте ключ в 1 клик</b>
-          <p>Один ключ работает сразу на всех ваших устройствах.</p>
-          <button class="btn ghost sm" data-copy="key">📋 Скопировать ключ</button>
-        </div>
-      </div>
-      <div class="stepc">
-        <div class="n">3</div>
-        <div style="flex:1">
-          <b>Добавьте подписку</b>
-          <p>Happ → <span class="chip">＋</span> → <span class="chip">Вставить из буфера</span> → выберите профиль <span class="chip">Автоматический ⚡</span>.</p>
-        </div>
-      </div>
-      <div class="stepc">
-        <div class="n">4</div>
-        <div style="flex:1">
-          <b>Подключитесь</b>
-          <p>Запустите Happ от имени администратора и нажмите кнопку подключения.</p>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
+  <script>
+    (() => {
+      'use strict';
 
-<!-- ============ ШТОРКА: ПОДДЕРЖКА ============ -->
-<div class="sheet" id="support" role="dialog" aria-label="Поддержка">
-  <div class="grab"></div>
-  <div class="sheet-head">
-    <h2>Поддержка</h2>
-    <button class="x" data-close aria-label="Закрыть">✕</button>
-  </div>
+      const $ = (id) => document.getElementById(id);
+      const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+      const BOT_USERNAME = 'tsygan_vpn_bot';
+      const SUPPORT_EMAIL = 'tsyganvpn.help@bk.ru';
+      const SUPPORT_BOT_URL = 'https://t.me/tsygan_support_bot';
+      const STORE_KEY_PREFIX = 'cyganvpn_subscription_v1_';
+      const basePrices = { 1: 249, 3: 657, 6: 1134, 12: 1908 };
+      const planNames = { 1: '1 месяц', 3: '3 месяца', 6: '6 месяцев', 12: '12 месяцев' };
+      const formatNumber = (value) => Number(value).toLocaleString('ru-RU');
 
-  <div class="card" style="margin-bottom:16px">
-    <h2>Мы на связи</h2>
-    <p class="muted">Отвечаем в Telegram — обычно в течение нескольких минут.</p>
-    <div class="stack">
-      <button class="btn primary" id="supportBtn">💬 Чат поддержки в Telegram</button>
-    </div>
-  </div>
+      try {
+        tg?.ready();
+        tg?.expand();
+        tg?.setHeaderColor?.('#07070B');
+        tg?.setBackgroundColor?.('#07070B');
+      } catch (error) {
+        console.warn('Telegram WebApp init:', error);
+      }
 
-  <div class="label">Документы</div>
-  <button class="doc" data-doc="offer"><span>📄 Публичная оферта</span><span>Открыть →</span></button>
-  <button class="doc" data-doc="privacy"><span>🔒 Политика конфиденциальности</span><span>Открыть →</span></button>
+      const telegramUser = tg?.initDataUnsafe?.user || null;
+      const userId = telegramUser?.id ? String(telegramUser.id) : 'guest';
+      const storageKey = STORE_KEY_PREFIX + userId;
+      const inviterStorageKey = 'cyganvpn_inviter_' + userId;
+      let devices = 3;
+      let months = 1;
+      let paymentMethod = 'sbp';
+      let subscriptionUrl = null;
+      let subscriptionEnd = null;
+      let active = false;
+      let everActivated = false;
+      let selectedServer = 'auto';
+      let inviterCode = null;
+      let transactionPending = false;
+      let toastTimer = null;
+      let copyResetTimer = null;
 
-  <div class="foot">Цыган VPN · Версия 2.0.0</div>
-</div>
+      function haptic(kind = 'light') {
+        try {
+          if (!tg?.HapticFeedback) return;
+          if (kind === 'success' || kind === 'error' || kind === 'warning') {
+            tg.HapticFeedback.notificationOccurred(kind);
+          } else {
+            tg.HapticFeedback.impactOccurred(kind);
+          }
+        } catch (error) {
+          // Haptics may be unavailable in a regular browser.
+        }
+      }
 
-<!-- ============ ШТОРКА: ПУБЛИЧНАЯ ОФЕРТА ============ -->
-<div class="sheet" id="offer" role="dialog" aria-label="Публичная оферта">
-  <div class="grab"></div>
-  <div class="sheet-head">
-    <h2>Публичная оферта</h2>
-    <button class="x" data-close aria-label="Закрыть">✕</button>
-  </div>
+      function showToast(message, duration = 2200) {
+        const node = $('toast');
+        if (!node) return;
+        node.textContent = message;
+        node.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => node.classList.remove('show'), duration);
+      }
 
-  <div class="doc-scroll">
-    <div class="doc-text">
-      <h4>1. Общие положения</h4>
-      <p>1.1. Настоящий документ является публичной офертой (далее — «Оферта») в смысле ст. 435 и ч. 2 ст. 437 Гражданского кодекса РФ и определяет порядок предоставления платных услуг сервисом «Цыган VPN» (далее — «Сервис»).</p>
-      <p>1.2. Оферта адресована любому физическому лицу, достигшему 18 лет и обладающему дееспособностью (далее — «Пользователь»).</p>
-      <p>1.3. Полным и безоговорочным акцептом Оферты (ст. 438 ГК РФ) признаётся факт оплаты любой услуги Сервиса Пользователем либо факт активации бесплатного пробного периода.</p>
-      <p>1.4. Актуальная редакция Оферты размещена в Telegram Mini App Сервиса. Сервис вправе изменять Оферту, публикуя новую редакцию; изменения вступают в силу с момента публикации и не применяются к уже оплаченным периодам.</p>
+      function loadSavedState() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(storageKey) || 'null');
+          if (!parsed || typeof parsed !== 'object') return null;
+          return parsed;
+        } catch (error) {
+          console.warn('Subscription storage could not be read:', error);
+          return null;
+        }
+      }
 
-      <h4>2. Предмет договора</h4>
-      <p>2.1. Сервис предоставляет Пользователю возмездную услугу по организации защищённого сетевого соединения (VPN) с использованием программного обеспечения третьих лиц — клиентских приложений, в том числе Happ.</p>
-      <p>2.2. Услуга включает предоставление доступа к серверным узлам Сервиса, перечень и география которых определяются выбранным тарифом.</p>
-      <p>2.3. Сервис не является оператором связи, не оказывает услуги связи и не несёт ответственности за качество канала связи, предоставляемого третьими лицами.</p>
+      function saveState() {
+        try {
+          localStorage.setItem(storageKey, JSON.stringify({
+            active,
+            expiresAt: subscriptionEnd,
+            subscriptionUrl,
+            server: selectedServer,
+            devices,
+            everActivated,
+            updatedAt: Date.now()
+          }));
+        } catch (error) {
+          console.warn('Subscription state could not be saved:', error);
+        }
+      }
 
-      <h4>3. Стоимость и порядок оплаты</h4>
-      <p>3.1. Стоимость услуг определяется тарифами, размещёнными в Mini App: 1 месяц — <b>249 ₽</b>; 3 месяца — <b>657 ₽</b> (219 ₽/мес); 6 месяцев — <b>1 134 ₽</b> (189 ₽/мес); 12 месяцев — <b>1 908 ₽</b> (159 ₽/мес).</p>
-      <p>3.2. Базовый тариф включает 3 (три) устройства. Каждое дополнительное устройство оплачивается из расчёта 50 ₽ в месяц. Максимальное количество устройств — 10.</p>
-      <p>3.3. Оплата производится через платёжного агрегатора CactusPay: Система быстрых платежей (СБП), банковские карты РФ, USDT. Способ оплаты выбирает Пользователь.</p>
-      <p>3.4. Услуга считается оплаченной с момента получения Сервисом подтверждения платежа от агрегатора. Доступ активируется автоматически.</p>
-      <p>3.5. Бесплатный пробный период предоставляется один раз, составляет 3 (три) дня и не подлежит продлению. Сервис вправе отказать в предоставлении пробного периода без объяснения причин.</p>
+      function parseExpiry(value) {
+        if (value === null || value === undefined || value === '') return null;
+        let numeric = Number(value);
+        if (Number.isFinite(numeric) && numeric > 0) {
+          if (numeric < 100000000000) numeric *= 1000;
+          return numeric;
+        }
+        const parsed = Date.parse(String(value));
+        return Number.isFinite(parsed) ? parsed : null;
+      }
 
-      <h4>4. Порядок предоставления доступа</h4>
-      <p>4.1. После оплаты Пользователю формируется персональная ссылка-подписка. Ссылка является конфиденциальной и предназначена исключительно для личного использования.</p>
-      <p>4.2. Одна ссылка-подписка может быть добавлена на количество устройств, не превышающее оплаченный лимит.</p>
-      <p>4.3. Передача, публикация, перепродажа или иное распространение ссылки третьим лицам влечёт блокировку доступа без возврата уплачен
+      function formatDate(timestamp) {
+        if (!timestamp) return '—';
+        try {
+          return new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(timestamp));
+        } catch (error) {
+          return new Date(timestamp).toLocaleDateString('ru-RU');
+        }
+      }
+
+      function getDaysLeft() {
+        if (!subscriptionEnd) return 0;
+        return Math.max(0, Math.ceil((subscriptionEnd - Date.now()) / 86400000));
+      }
+
+      function setVerifiedSubscription(expiresAt, options = {}) {
+        const expiry = parseExpiry(expiresAt);
+        if (!Number.isFinite(expiry) || expiry <= Date.now()) return false;
+        active = true;
+        everActivated = true;
+        subscriptionEnd = expiry;
+        if (options.subscriptionUrl) subscriptionUrl = String(options.subscriptionUrl);
+        if (options.server) selectedServer = String(options.server);
+        if (options.devices !== undefined) {
+          const parsedDevices = Number(options.devices);
+          if (Number.isFinite(parsedDevices)) devices = Math.min(10, Math.max(3, Math.floor(parsedDevices)));
+        }
+        renderPrices();
+        renderSubscription();
+        return true;
+      }
+
+      function renderSubscription() {
+        if (subscriptionEnd && subscriptionEnd <= Date.now()) {
+          active = false;
+          everActivated = true;
+        }
+        const expired = !active && everActivated;
+        const chip = $('homeStatus');
+        const title = $('heroTitle');
+        const description = $('heroDescription');
+        const label = $('expiryLabel');
+        const date = $('expiryDate');
+        const meta = $('daysLeft');
+        const primary = $('heroPrimary');
+        const secondary = $('heroSecondary');
+        const key = $('vpnKey');
+
+        chip.classList.remove('active', 'expired');
+        if (active) {
+          chip.classList.add('active');
+          chip.textContent = 'АКТИВНА';
+          title.textContent = 'Свобода уже у тебя.';
+          description.textContent = 'Твой табор быстрых серверов на связи. Пользуйся интернетом без лишних границ.';
+          label.textContent = 'ДОСТУП ДЕЙСТВУЕТ ДО';
+          date.textContent = formatDate(subscriptionEnd);
+          meta.textContent = 'Осталось ' + getDaysLeft() + ' дн. · До ' + devices + ' устройств';
+          primary.textContent = '+ Продлить';
+          secondary.textContent = 'Управлять тарифом ↗';
+          primary.onclick = () => openSheet('tariffs');
+          secondary.onclick = () => openSheet('tariffs');
+        } else if (expired) {
+          chip.classList.add('expired');
+          chip.textContent = 'ПОДПИСКА ИСТЕКЛА';
+          title.textContent = 'Пора возвращаться.';
+          description.textContent = 'Твой маршрут ждёт. Продли доступ — и снова в свободную сеть.';
+          label.textContent = 'ДОСТУП ЗАВЕРШИЛСЯ';
+          date.textContent = formatDate(subscriptionEnd);
+          meta.textContent = 'Подписка завершена · История доступа сохранена';
+          primary.textContent = 'Продлить доступ →';
+          secondary.textContent = 'Посмотреть тарифы';
+          primary.onclick = () => openSheet('tariffs');
+          secondary.onclick = () => openSheet('tariffs');
+        } else {
+          chip.textContent = 'НЕ АКТИВНА';
+          title.textContent = 'Твой интернет — твои правила.';
+          description.textContent = 'Твой личный табор быстрых серверов. Залетай на свободную сторону сети.';
+          label.textContent = 'СТАТУС ДОСТУПА';
+          date.textContent = 'Пока не активен';
+          meta.textContent = 'Выбери свой первый маршрут в сеть.';
+          primary.textContent = '🎁 Забрать 3 дня бесплатно';
+          secondary.textContent = 'Выбрать тариф ↗';
+          primary.onclick = () => sendBotRequest('trial');
+          secondary.onclick = () => openSheet('tariffs');
+        }
+
+        key.textContent = active && subscriptionUrl ? subscriptionUrl : 'Ключ появится здесь после активации подписки.';
+        $('copyKeyButton').disabled = !(active && subscriptionUrl);
+        $('qrButton').disabled = !(active && subscriptionUrl);
+        saveState();
+      }
+
+      function displayRubles(amount) {
+        return formatNumber(amount) + ' ₽';
+      }
+
+      function totalPrice() {
+        return basePrices[months] + (devices - 3) * 50 * months;
+      }
+
+      function renderPrices() {
+        $('deviceCount').textContent = String(devices);
+        $('summaryDevices').textContent = String(devices);
+        document.querySelectorAll('.plan-option').forEach((option) => {
+          const planMonths = Number(option.dataset.months);
+          const amount = basePrices[planMonths] + (devices - 3) * 50 * planMonths;
+          option.classList.toggle('selected', planMonths === months);
+          const price = option.querySelector('[data-price]');
+          if (price) price.textContent = displayRubles(amount);
+          const monthly = option.querySelector('[data-monthly]');
+          if (monthly) monthly.textContent = displayRubles(amount / planMonths) + '/мес';
+        });
+        document.querySelectorAll('.payment-option').forEach((option) => {
+          option.classList.toggle('selected', option.dataset.method === paymentMethod);
+        });
+        $('summaryPlan').textContent = planNames[months];
+        $('summaryPrice').textContent = displayRubles(totalPrice());
+        $('payButton').textContent = 'Оплатить: ' + devices + ' устр. — ' + displayRubles(totalPrice()) + ' →';
+      }
+
+      function openSheet(name) {
+        const panels = {
+          tariffs: { id: 'panelTariffs', title: 'Тарифы', subtitle: 'Выбери срок, устройства и удобный способ оплаты.' },
+          instruction: { id: 'panelInstruction', title: 'Как подключиться', subtitle: 'Пара шагов — и твой маршрут в сети готов.' },
+          support: { id: 'panelSupport', title: 'Поддержка', subtitle: 'Мы на связи, когда нужна помощь.' },
+          qr: { id: 'panelQr', title: 'QR-код подписки', subtitle: 'Отсканируй код в приложении или на другом устройстве.' },
+          offer: { id: 'panelOffer', title: 'Публичная оферта', subtitle: 'Условия предоставления доступа к сервису.' },
+          privacy: { id: 'panelPrivacy', title: 'Политика конфиденциальности', subtitle: 'Какие данные используются и для чего.' }
+        };
+        const config = panels[name];
+        if (!config) return;
+        document.querySelectorAll('.sheet-panel').forEach((panel) => { panel.hidden = panel.id !== config.id; });
+        $('sheetTitle').textContent = config.title;
+        $('sheetSubtitle').textContent = config.subtitle;
+        $('sheetOverlay').classList.add('open');
+        $('sheetOverlay').setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        document.querySelectorAll('.nav-btn').forEach((button) => button.classList.toggle('active', button.dataset.nav === name));
+        haptic('soft');
+        if (name === 'qr') renderQrCode();
+      }
+
+      function closeSheet() {
+        $('sheetOverlay').classList.remove('open');
+        $('sheetOverlay').setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+        document.querySelectorAll('.nav-btn').forEach((button) => button.classList.toggle('active', button.dataset.nav === 'home'));
+        haptic('soft');
+      }
+
+      $('closeSheet').addEventListener('click', closeSheet);
+      $('sheetOverlay').addEventListener('click', (event) => {
+        if (event.target === $('sheetOverlay')) closeSheet();
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && $('sheetOverlay').classList.contains('open')) closeSheet();
+      });
+
+      document.querySelectorAll('[data-nav]').forEach((button) => {
+        button.addEventListener('click', () => {
+          const destination = button.dataset.nav;
+          if (destination === 'home') closeSheet();
+          else openSheet(destination);
+        });
+      });
+      document.querySelectorAll('[data-legal]').forEach((button) => {
+        button.addEventListener('click', () => openSheet(button.dataset.legal));
+      });
+
+      $('minusDevices').addEventListener('click', () => {
+        haptic('light');
+        if (devices <= 3) { showToast('Минимум — 3 устройства'); haptic('error'); return; }
+        devices -= 1;
+        renderPrices();
+        saveState();
+      });
+      $('plusDevices').addEventListener('click', () => {
+        haptic('light');
+        if (devices >= 10) { showToast('Максимум — 10 устройств'); haptic('error'); return; }
+        devices += 1;
+        renderPrices();
+        saveState();
+      });
+      document.querySelectorAll('.plan-option').forEach((option) => {
+        option.addEventListener('click', () => {
+          months = Number(option.dataset.months);
+          haptic('selection');
+          renderPrices();
+        });
+      });
+      document.querySelectorAll('.payment-option').forEach((option) => {
+        option.addEventListener('click', () => {
+          paymentMethod = option.dataset.method;
+          haptic('selection');
+          renderPrices();
+        });
+      });
+
+      function buildBotPayload(action) {
+        const common = {
+          source: 'cygan_vpn_miniapp',
+          action,
+          user_id: telegramUser?.id ? String(telegramUser.id) : null,
+          username: telegramUser?.username || null,
+          inviter: inviterCode || null,
+          devices
+        };
+        if (action === 'trial') {
+          return { ...common, offer: 'trial_3_days', start: 'trial' };
+        }
+        return {
+          ...common,
+          method: paymentMethod,
+          months,
+          amount_rub: totalPrice(),
+          currency: 'RUB',
+          start: 'pay_' + paymentMethod + '_' + months + '_' + devices
+        };
+      }
+
+      function sendBotRequest(action) {
+        if (transactionPending) return;
+        transactionPending = true;
+        haptic('medium');
+        const payload = buildBotPayload(action);
+        const fallbackStart = action === 'trial' ? 'trial' : ('pay_' + paymentMethod + '_' + months + '_' + devices);
+        const fallbackUrl = 'https://t.me/' + BOT_USERNAME + '?start=' + encodeURIComponent(fallbackStart);
+        showToast('🎉 Запрос отправлен в бот! Ссылка на подписку уже ждёт вас в чате с @tsygan_vpn_bot', 1400);
+
+        window.setTimeout(() => {
+          let sentThroughWebApp = false;
+          if (tg && typeof tg.sendData === 'function') {
+            try {
+              tg.sendData(JSON.stringify(payload));
+              sentThroughWebApp = true;
+            } catch (error) {
+              console.warn('Telegram sendData failed; using deep-link fallback:', error);
+            }
+          }
+
+          if (!sentThroughWebApp) {
+            if (tg?.openTelegramLink) {
+              try { tg.openTelegramLink(fallbackUrl); } catch (error) { window.location.href = fallbackUrl; }
+            } else {
+              window.location.href = fallbackUrl;
+            }
+          }
+
+          if (tg && typeof tg.close === 'function') {
+            window.setTimeout(() => {
+              try { tg.close(); } catch (error) { console.warn('Telegram close failed:', error); }
+            }, 80);
+          }
+          transactionPending = false;
+        }, 1000);
+      }
+
+      $('payButton').addEventListener('click', () => sendBotRequest('pay'));
+      document.querySelectorAll('[data-feature]').forEach((tile) => {
+        tile.addEventListener('click', () => openSheet('instruction'));
+      });
+
+      async function copyText(value, successMessage = 'Скопировано') {
+        if (!value) {
+          showToast('Ссылка ещё не получена');
+          haptic('error');
+          return false;
+        }
+        try {
+          if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(value);
+          } else {
+            const field = document.createElement('textarea');
+            field.value = value;
+            field.setAttribute('readonly', '');
+            field.style.position = 'fixed';
+            field.style.opacity = '0';
+            field.style.pointerEvents = 'none';
+            document.body.appendChild(field);
+            field.select();
+            const copied = document.execCommand('copy');
+            field.remove();
+            if (!copied) throw new Error('Clipboard copy was rejected');
+          }
+          showToast(successMessage);
+          haptic('success');
+          return true;
+        } catch (error) {
+          console.warn('Copy failed:', error);
+          showToast('Не удалось скопировать. Проверь разрешение буфера обмена.');
+          haptic('error');
+          return false;
+        }
+      }
+
+      $('copyKeyButton').addEventListener('click', async () => {
+        const button = $('copyKeyButton');
+        const success = await copyText(subscriptionUrl, '✓ Скопировано');
+        if (!success) return;
+        button.textContent = '✓ Скопировано';
+        button.classList.add('copied');
+        clearTimeout(copyResetTimer);
+        copyResetTimer = window.setTimeout(() => {
+          button.textContent = '📋 Скопировать';
+          button.classList.remove('copied');
+        }, 1500);
+      });
+      $('qrButton').addEventListener('click', () => openSheet('qr'));
+      $('copyQrKey').addEventListener('click', () => copyText(subscriptionUrl, 'Ссылка подписки скопирована'));
+      $('copyKeyFromGuide').addEventListener('click', () => copyText(subscriptionUrl, 'Ключ скопирован'));
+      $('copyKeyAndroid').addEventListener('click', () => copyText(subscriptionUrl, 'Ключ скопирован'));
+      $('copyKeyWindows').addEventListener('click', () => copyText(subscriptionUrl, 'Ключ скопирован'));
+      $('copySupportEmail').addEventListener('click', () => copyText(SUPPORT_EMAIL, 'Почта скопирована'));
+
+      function renderQrCode() {
+        const target = $('qrCode');
+        target.replaceChildren();
+        if (!subscriptionUrl || !active) {
+          const note = document.createElement('div');
+          note.className = 'qr-empty';
+          note.textContent = 'QR-код появится после активации подписки.';
+          target.appendChild(note);
+          return;
+        }
+        if (typeof window.QRCode !== 'function') {
+          const note = document.createElement('div');
+          note.className = 'qr-empty';
+          note.textContent = 'Библиотека QR пока не загрузилась. Закрой окно и попробуй ещё раз.';
+          target.appendChild(note);
+          return;
+        }
+        try {
+          // QRCode.js строит canvas/img локально в браузере; ссылка никуда не отправляется.
+          new window.QRCode(target, {
+            text: subscriptionUrl,
+            width: 220,
+            height: 220,
+            colorDark: '#07070B',
+            colorLight: '#FFFFFF',
+            correctLevel: window.QRCode.CorrectLevel.M
+          });
+        } catch (error) {
+          console.error('QR generation failed:', error);
+          const note = document.createElement('div');
+          note.className = 'qr-empty';
+          note.textContent = 'Не удалось создать QR-код для этой ссылки.';
+          target.appendChild(note);
+        }
+      }
+
+      const referralCode = telegramUser?.id ? String(telegramUser.id) : null;
+      const referralLink = referralCode
+        ? 'https://t.me/' + BOT_USERNAME + '?start=ref_' + encodeURIComponent(referralCode)
+        : 'Открой Mini App через Telegram, чтобы получить персональную ссылку.';
+      $('refLink').textContent = referralLink;
+      $('copyRefButton').addEventListener('click', () => {
+        if (!referralCode) { showToast('Открой Mini App через Telegram'); return; }
+        copyText(referralLink, 'Реферальная ссылка скопирована');
+      });
+      $('shareRefButton').addEventListener('click', () => {
+        haptic('medium');
+        if (!referralCode) { showToast('Открой Mini App через Telegram'); return; }
+        const shareUrl = 'https://t.me/share/url?url=' + encodeURIComponent(referralLink) + '&text=' + encodeURIComponent('Залетай в Цыган VPN — свободный интернет без границ!');
+        if (tg?.openTelegramLink) tg.openTelegramLink(shareUrl);
+        else window.open(shareUrl, '_blank', 'noopener,noreferrer');
+      });
+
+      document.querySelectorAll('.platform-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const platform = tab.dataset.platform;
+          document.querySelectorAll('.platform-tab').forEach((item) => item.classList.toggle('active', item === tab));
+          document.querySelectorAll('.instruction-panel').forEach((panel) => panel.classList.toggle('active', panel.id === 'instruction-' + platform));
+          haptic('selection');
+        });
+      });
+
+      try {
+        const query = new URLSearchParams(window.location.search);
+        const incomingSub = query.get('sub');
+        const incomingExp = parseExpiry(query.get('exp'));
+        const incomingDevices = query.get('dev');
+        const incomingInviter = query.get('inv');
+
+        if (incomingInviter) {
+          inviterCode = incomingInviter;
+          try { localStorage.setItem(inviterStorageKey, incomingInviter); } catch (error) { /* storage may be disabled */ }
+        } else {
+          try { inviterCode = localStorage.getItem(inviterStorageKey) || null; } catch (error) { inviterCode = null; }
+        }
+
+        const saved = loadSavedState();
+        if (saved) {
+          devices = Math.min(10, Math.max(3, Number(saved.devices) || 3));
+          subscriptionEnd = parseExpiry(saved.expiresAt);
+          subscriptionUrl = saved.subscriptionUrl ? String(saved.subscriptionUrl) : null;
+          selectedServer = saved.server || 'auto';
+          everActivated = Boolean(saved.everActivated || subscriptionEnd);
+          active = Boolean(saved.active && subscriptionEnd && subscriptionEnd > Date.now());
+          if (subscriptionEnd && subscriptionEnd <= Date.now()) active = false;
+        }
+
+        // Персональные параметры из Telegram-ссылки имеют приоритет над сохранённым состоянием.
+        if (incomingSub && incomingExp) {
+          subscriptionUrl = incomingSub;
+          subscriptionEnd = incomingExp;
+          everActivated = true;
+          active = incomingExp > Date.now();
+          const deviceValue = Number(incomingDevices);
+          if (incomingDevices && Number.isFinite(deviceValue) && deviceValue > 0) {
+            devices = Math.min(10, Math.max(3, Math.floor(deviceValue)));
+          }
+        }
+      } catch (error) {
+        console.warn('URL/storage initialization failed:', error);
+      }
+
+      // Совместимый публичный метод: вызывать только после серверной проверки платежа/выдачи доступа.
+      window.CyganVPN = window.CyganVPN || {};
+      window.CyganVPN.applyVerifiedSubscription = ({ expiresAt, server = 'auto', devices: deviceCount = 3, subscriptionUrl: verifiedUrl } = {}) => {
+        const expiry = parseExpiry(expiresAt);
+        if (!Number.isFinite(expiry) || expiry <= Date.now()) return false;
+        return setVerifiedSubscription(expiry, {
+          server,
+          devices: deviceCount,
+          subscriptionUrl: verifiedUrl
+        });
+      };
+
+      // Профильные поля Telegram оставлены совместимыми с данными, доступными в initDataUnsafe.
+      if (telegramUser) {
+        const fullName = [telegramUser.first_name, telegramUser.last_name].filter(Boolean).join(' ');
+        document.title = fullName ? 'Цыган VPN — ' + fullName : 'Цыган VPN';
+      }
+
+      renderPrices();
+      renderSubscription();
+      window.setInterval(() => {
+        if (active && subscriptionEnd && subscriptionEnd <= Date.now()) {
+          active = false;
+          everActivated = true;
+          renderSubscription();
+          showToast('Срок доступа завершён. Продли подписку, чтобы вернуться.');
+        } else if (active) {
+          $('daysLeft').textContent = 'Осталось ' + getDaysLeft() + ' дн. · До ' + devices + ' устройств';
+        }
+      }, 1000);
+    })();
+  </script>
+</body>
+</html>
